@@ -17,7 +17,7 @@
  *  ── WHY THIS IS A BUILD STEP AND NOT A LINE IN layout.tsx ───────────
  *
  *  The fonts come from Fontsource, so their URLs carry a content hash —
- *  instrument-sans-latin-600-normal.ee6f2fa6.woff2 — which
+ *  unbounded-latin-800-normal.ee6f2fa6.woff2 — which
  *  changes whenever the font package is updated. A hand-written preload
  *  would be correct until the next `npm update` and then silently point
  *  at a file that no longer exists, which is worse than no preload at
@@ -31,7 +31,7 @@
  *  Preloading is a promise that the file is needed immediately. Preload
  *  everything and the lesser weights compete with the heading for the
  *  same connection, which makes the thing you were trying to speed up
- *  slower. Only the weight h1/h2 are set in (600, see globals.css) is
+ *  slower. Only the weight h1/h2 are set in (800, see globals.css) is
  *  preloaded, because only it is guaranteed to be in the first
  *  screenful of every page. Body and utility text are system stacks and
  *  download nothing.
@@ -58,7 +58,7 @@ const OUT = "out";
  * A pattern that matches nothing fails the build with the filename it
  * looked for, rather than shipping a page with no preload.
  */
-const PRELOAD = [/instrument-sans-latin-600-normal\.[a-f0-9]+\.woff2/];
+const PRELOAD = [/unbounded-latin-800-normal\.[a-f0-9]+\.woff2/];
 
 function cssFiles(dir, found = []) {
   for (const name of readdirSync(dir)) {

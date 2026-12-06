@@ -68,11 +68,9 @@
   /* One dial for glow, scanlines and RGB split. 0.7 is the approved look. */
   --fx: 0.7;
 
-  /* Two families, three files: Instrument Sans 400 and 600 for every
-     word, JetBrains Mono 400 only for figures (timecode, runtimes, the
-     slate). Self-hosted via Fontsource (app/layout.tsx); swap imports
-     and stacks together. Display is the body face set heavier. */
-  --font-display: "Instrument Sans", system-ui, sans-serif;
+  /* Unbounded / Instrument Sans / JetBrains Mono, self-hosted via
+     Fontsource (app/layout.tsx). Swap imports and stacks together. */
+  --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;
   --font-body: "Instrument Sans", system-ui, sans-serif;
   --font-utility: "JetBrains Mono", ui-monospace, monospace;
   --font-mono: var(--font-utility);
@@ -156,9 +154,10 @@ body {
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 800;
+  text-transform: uppercase;
   color: var(--ink-hex);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   line-height: 1;
 }
 
@@ -235,9 +234,11 @@ html {
 
 /* ── type ── */
 .sg-label {
-  font-family: var(--font-body);
-  font-size: 13px;
-  line-height: 1.3;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--ink-dim);
 }
 .sg-tc {
@@ -283,10 +284,11 @@ html {
   align-items: center;
   gap: var(--space-3);
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 17px;
+  font-weight: 800;
+  font-size: 15px;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   white-space: nowrap;
   color: var(--ink-hex);
   text-decoration: none;
@@ -318,7 +320,7 @@ html {
   display: inline-block;
   padding-block: var(--space-3);
   font-family: var(--font-body);
-  font-weight: 400;
+  font-weight: 500;
   font-size: 15px;
   line-height: 1;
   color: var(--ink-dim);
@@ -532,10 +534,12 @@ html {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 15px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13px;
   line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   padding: 14px 20px;
   border-radius: var(--radius-none);
   border: 1px solid var(--signal);
@@ -703,7 +707,7 @@ html {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   box-shadow: inset 0 0 0 1px var(--lb-chip-edge);
-  font: 400 13px/1 var(--font-body);
+  font: 500 13px/1 var(--font-body);
   transition: background-color var(--duration-fast), color var(--duration-fast), box-shadow var(--duration-fast);
 }
 .sg-lb-tc {
@@ -921,10 +925,10 @@ html {
   display: inline-flex;
   gap: var(--space-6);
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 800;
   font-size: clamp(18px, 2.4vw, 28px);
   line-height: 1;
-  letter-spacing: -0.02em;
+  text-transform: uppercase;
   animation: sg-tick 28s linear infinite;
 }
 .sg-ticker-track .sg-sep {
@@ -1208,10 +1212,11 @@ html {
 }
 .sg-about-name {
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 20px;
+  font-weight: 800;
+  font-size: 18px;
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 .sg-about-copy h2 {
   margin: 12px 0 18px;
@@ -1455,9 +1460,9 @@ html {
 }
 .sg-reach-value {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.01em;
   text-shadow: 0 0 calc(var(--fx) * 14px) rgba(228, 236, 255, 0.35);
   overflow-wrap: anywhere;
 }
@@ -1558,10 +1563,11 @@ textarea.sg-input {
 }
 .sg-chip b {
   display: inline-block;
-  font-family: var(--font-body);
+  font-family: var(--font-mono);
   font-weight: 400;
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1;
+  letter-spacing: 0.06em;
   padding: 9px 12px;
   border: 1px solid var(--line-control);
   color: var(--ink-dim);
@@ -1592,8 +1598,8 @@ textarea.sg-input {
   margin-top: 10px;
 }
 .sg-status {
-  font-family: var(--font-body);
-  font-size: 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
   min-height: 1.4em;
 }
 
@@ -1681,8 +1687,10 @@ textarea.sg-input {
   min-width: 0;
 }
 .sg-slate dt {
-  font-family: var(--font-body);
-  font-size: 13px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--ink-dim);
 }
 .sg-slate dd {
@@ -1719,9 +1727,10 @@ textarea.sg-input {
 .sg-next b {
   display: block;
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 17px;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 16px;
+  letter-spacing: 0.01em;
 }
 .sg-next b + span {
   display: block;

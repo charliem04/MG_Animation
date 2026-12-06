@@ -15,8 +15,8 @@ export function LegalPage({
       <Link href="/" className="text-sm font-medium text-brand">
         ← Back to {client.businessName}
       </Link>
-      <h1 className="mt-6 text-3xl font-semibold tracking-tight">{title}</h1>
-      <div className="prose-legal mt-8 space-y-5 leading-relaxed [&_h2]:mt-8 [&_h2]:text-2xl [&_h2]:font-semibold">
+      <h1 className="mt-6 text-3xl font-bold tracking-tight">{title}</h1>
+      <div className="prose-legal mt-8 space-y-5 leading-relaxed [&_h2]:mt-8 [&_h2]:text-2xl [&_h2]:font-bold">
         {children}
       </div>
     </div>
