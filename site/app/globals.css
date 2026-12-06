@@ -776,6 +776,13 @@ html {
 /* Full screen: the role sits right of the copy, and the reel takes the
    screen's height down to the role line, up to a 1.78 : 1 frame. */
 @media (min-width: 761px) {
+  /* Type a step smaller on desktop, so the reel gets the height. */
+  .sg-lb-name {
+    font-size: min(var(--fit, 14vw), 16vh);
+  }
+  .sg-lb-role {
+    font-size: min(9vh, 5.4vw, 88px);
+  }
   .sg-lb {
     max-width: 1440px;
     /* Room for the framing corners, which sit 24px outside the spread. */
