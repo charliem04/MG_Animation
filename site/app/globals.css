@@ -101,6 +101,19 @@
   --line-dark: 94 107 140;
 
   --rib: 26px;
+
+  /* 3 ── Hero (Letterbox) and nav */
+  --lb-ab-r: rgba(255, 77, 31, 0.85);
+  --lb-ab-b: rgba(111, 155, 255, 0.85);
+  --lb-ab-halo: rgba(228, 236, 255, 0.22);
+  --lb-split-r: rgba(255, 77, 31, 0.95);
+  --lb-split-b: rgba(111, 155, 255, 0.95);
+  --lb-scanline: rgba(0, 0, 0, 0.24);
+  --lb-crt-edge: rgba(0, 0, 0, 0.52);
+  --lb-crt-roll: rgba(255, 255, 255, 0.05);
+  --lb-chip: rgba(5, 5, 6, 0.58);
+  --lb-chip-edge: rgba(228, 236, 255, 0.28);
+  --nav-scrim: rgba(5, 5, 6, 0.84);
 }
 
 html {
@@ -244,27 +257,45 @@ html {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(5, 5, 6, 0.92);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--line-hex);
+  background: transparent;
+  box-shadow: inset 0 -1px 0 transparent;
+  transition: background-color 300ms, box-shadow 300ms;
+}
+/* Clear over the hero; a blurred bar once the page has moved. */
+.sg-navbar[data-scrolled],
+.sg-navbar[data-menu-open] {
+  background: var(--nav-scrim);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 -1px 0 var(--line-hex);
 }
 .sg-nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: var(--space-4);
-  padding-block: var(--space-5);
+  min-height: 64px;
+  padding-block: var(--space-3);
 }
 .sg-nav-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 15px;
   line-height: 1;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--ink-hex);
   text-decoration: none;
-  text-shadow: 0 0 calc(var(--fx) * 12px) rgba(228, 236, 255, 0.45);
+}
+/* The tally light: steady, the way a camera shows it is rolling. */
+.sg-nav-tally {
+  width: 10px;
+  height: 10px;
+  background: var(--signal);
 }
 /* The logo, once client.logoPath is set. Sized to the bar's height. */
 .sg-nav-logo { display: block; height: 28px; width: auto; }
@@ -276,21 +307,38 @@ html {
   list-style: none;
 }
 .sg-nav-links a {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  display: inline-block;
+  padding-block: var(--space-3);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1;
   color: var(--ink-dim);
   text-decoration: none;
   transition: color var(--duration-fast) var(--ease-out);
 }
-.sg-nav-links a:hover {
+.sg-nav-links a:hover,
+.sg-nav-links a[aria-current] {
   color: var(--ink-hex);
 }
-/* The section you're in (NavScrollState sets aria-current). */
-.sg-nav-links a[aria-current] {
-  color: var(--signal);
-  text-shadow: 0 0 calc(var(--fx) * 10px) rgba(255, 77, 31, 0.55);
+.sg-nav-links a:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 3px;
+}
+/* The needle: one orange line, slid under the link you point at and
+   settled on the section you're in (NavScrollState places it). Scaled
+   from 1px, so only transform moves. */
+.sg-needle {
+  position: absolute;
+  left: 0;
+  bottom: 14px;
+  width: 1px;
+  height: 2px;
+  background: var(--signal);
+  opacity: 0;
+  transform-origin: left center;
+  pointer-events: none;
+  transition: transform 460ms var(--ease-out), opacity 200ms;
 }
 
 /* Scroll progress: a thin orange line along the nav bar's bottom edge,
@@ -312,9 +360,29 @@ html {
   align-items: center;
   gap: var(--space-5);
 }
+.sg-nav-call {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 40px;
+  padding: 0 var(--space-4);
+  font: 600 14px/1 var(--font-body);
+  color: var(--ink-hex);
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--line-control);
+  transition: box-shadow var(--duration-fast);
+}
+.sg-nav-call:hover {
+  box-shadow: inset 0 0 0 1px var(--signal);
+}
+.sg-nav-call:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 3px;
+}
 .sg-nav-call svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 .sg-menu-btn {
   display: none;
@@ -335,10 +403,13 @@ html {
     align-items: center;
     min-height: 44px;
   }
-  .sg-nav-call.sg-btn {
-    min-height: 44px;
+  .sg-nav-call {
+    height: 44px;
     padding: 0 14px;
-    font-size: 11px;
+  }
+  .sg-nav-num,
+  .sg-needle {
+    display: none;
   }
   html.js .sg-menu-btn {
     display: grid;
@@ -425,7 +496,7 @@ html {
     display: flex;
     align-items: center;
     min-height: 52px;
-    font-size: 14px;
+    font-size: 18px;
     color: var(--ink-hex);
     border-bottom: 1px solid var(--line-hex);
   }
@@ -504,40 +575,292 @@ html {
   transform: none;
 }
 
-/* ── hero ── */
-.sg-hero {
-  display: grid;
-  gap: var(--space-5);
-  padding-block: clamp(28px, 5vw, 56px) clamp(32px, 5vw, var(--space-7));
+/* ── hero: Letterbox ──
+   A title card: the name the column's full width, the showreel in a
+   broadcast monitor's bezel, what Matt does under it in orange, flush
+   right, the sentence and the buttons to its left. Orange camera-
+   framing corners sit out in the margin round it all.
+
+   One rhythm round the reel: the bezel's outer edge lines up with the
+   text column, and sits --lb-gap from the copy below and --lb-gap +
+   --lb-lift from the name above (the lift lets the name stand clear).
+   ReelHero.tsx writes --fit (the name's size), --h1 and --h2 (the two
+   titles' heights) so the reel can take the screen's leftover height. */
+.sg-lb {
+  --lb-navh: 64px;
+  --lb-bz: 15px;
+  --lb-gap: 32px;
+  --lb-lift: 28px;
+  padding-block: 52px 40px;
 }
-.sg-hero-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: var(--space-4) 32px;
+.sg-lb-shot {
+  position: relative;
 }
-.sg-hero-name {
+.sg-lb-title {
   margin: 0;
-  font-size: clamp(34px, 7.2vw, 96px);
-  line-height: 0.88;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+  text-transform: none;
+  font-family: var(--font-body);
+  font-weight: 600;
+  line-height: 0.86;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  padding-right: 0.06em;
+  color: var(--ink-hex);
+  /* The original hero's split, always on and sized with the type:
+     orange a hair left, blue a hair right, a faint halo. */
+  --lb-ab: -0.02em 0 var(--lb-ab-r), 0.02em 0 var(--lb-ab-b), 0 0 0.1em var(--lb-ab-halo);
+  text-shadow: var(--lb-ab);
 }
-.sg-hero-name .sg-l2 {
-  display: block;
+.sg-lb-in {
+  display: inline-block;
+}
+.sg-lb-name {
+  font-size: min(var(--fit, 14vw), 22vh);
+}
+.sg-lb-role {
+  font-size: min(11vh, 6.4vw, 104px);
   color: var(--signal);
+  text-align: right;
 }
 
-.sg-hero-meta {
-  display: grid;
-  gap: var(--space-3);
-  max-width: 34ch;
+/* The reel, in its monitor bezel (box-shadow, so it never moves the layout). */
+.sg-lb-reel {
+  position: relative;
+  display: block;
+  width: calc(100% - 2 * var(--lb-bz));
+  margin: calc(var(--lb-bz) + var(--lb-gap) + var(--lb-lift)) var(--lb-bz) calc(var(--lb-bz) + var(--lb-gap));
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink-hex);
+  cursor: pointer;
+  aspect-ratio: 4 / 3;
+  box-shadow: 0 0 0 1px var(--line-hex), 0 0 0 14px var(--bg-raised), 0 0 0 15px var(--line-control);
 }
-.sg-hero-meta p {
+.sg-lb-reel video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  filter: contrast(1.06) saturate(1.08);
+}
+.sg-lb-reel:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: -2px;
+}
+
+/* Retro CRT, as the old hero had it: scanlines, a dark vignette and a
+   faint band that rolls down the tube every 7 seconds. */
+.sg-lb-crt {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 2px, var(--lb-scanline) 2px 3px),
+    radial-gradient(ellipse at center, transparent 55%, var(--lb-crt-edge) 100%);
+}
+.sg-lb-crt i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -20%;
+  height: 18%;
+  background: linear-gradient(to bottom, transparent, var(--lb-crt-roll), transparent);
+  will-change: transform;
+  animation: sg-roll 7s linear infinite;
+}
+@keyframes sg-roll {
+  to {
+    transform: translateY(778%);
+  }
+}
+
+/* Timecode (bottom left) and the play chip (bottom right). */
+.sg-lb-tag {
+  position: absolute;
+  bottom: 16px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  background: var(--lb-chip);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px var(--lb-chip-edge);
+  font: 500 13px/1 var(--font-body);
+  transition: background-color var(--duration-fast), color var(--duration-fast), box-shadow var(--duration-fast);
+}
+.sg-lb-tc {
+  left: 16px;
+  font: 400 13px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.sg-lb-tally {
+  width: 8px;
+  height: 8px;
+  background: var(--signal);
+}
+.sg-lb-chip {
+  right: 16px;
+}
+.sg-lb-chip svg {
+  width: 10px;
+  height: 10px;
+}
+.sg-lb-chip span {
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+  transition: color var(--duration-fast);
+}
+.sg-lb-reel:hover .sg-lb-chip,
+.sg-lb-reel:focus-visible .sg-lb-chip {
+  background: var(--signal);
+  color: var(--on-signal);
+  box-shadow: none;
+}
+.sg-lb-reel:hover .sg-lb-chip span,
+.sg-lb-reel:focus-visible .sg-lb-chip span {
+  color: var(--on-signal);
+}
+.sg-lb-reel:active .sg-lb-chip {
+  transform: translateY(1px);
+}
+
+/* Under the reel: the sentence and the buttons, then the role. */
+.sg-lb-below {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+.sg-lb-copy {
+  display: grid;
+  gap: 20px;
+}
+.sg-lb-copy p {
   margin: 0;
+  max-width: 46ch;
+  font-size: 18px;
+  line-height: 1.55;
   color: var(--ink-dim);
 }
+@media (max-width: 760px) {
+  .sg-lb {
+    --lb-bz: 14px;
+    --lb-gap: 20px;
+    --lb-lift: 12px;
+    padding-top: 40px;
+  }
+  .sg-lb-role {
+    order: -1;
+    text-align: left;
+  }
+}
+/* Full screen: the role sits right of the copy, and the reel takes the
+   screen's height down to the role line, up to a 1.78 : 1 frame. */
+@media (min-width: 761px) {
+  .sg-lb-below {
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    align-items: start;
+    gap: 24px 48px;
+  }
+  .sg-lb-reel {
+    aspect-ratio: auto;
+    height: clamp(
+      280px,
+      calc(100svh - var(--lb-navh) - var(--h1, 150px) - var(--h2, 80px) - 2 * (var(--lb-bz) + var(--lb-gap)) - var(--lb-lift) - 84px),
+      calc((min(100vw, 75rem) - 2 * var(--space-4)) / 1.78)
+    );
+  }
+}
+
+/* The camera-framing corners, out in the margin, never on the text. */
+.sg-lb-frame {
+  position: absolute;
+  inset: -24px calc(-0.6 * var(--space-6));
+  pointer-events: none;
+}
+.sg-lb-frame i {
+  position: absolute;
+  width: clamp(24px, 3vw, 44px);
+  height: clamp(24px, 3vw, 44px);
+  border: 0 solid var(--signal);
+}
+.sg-lb-frame i:nth-child(1) { top: 0; left: 0; border-width: 2px 0 0 2px; --x: -12px; --y: -12px; }
+.sg-lb-frame i:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; --x: 12px; --y: -12px; }
+.sg-lb-frame i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; --x: -12px; --y: 12px; }
+.sg-lb-frame i:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; --x: 12px; --y: 12px; }
+@media (max-width: 760px) {
+  .sg-lb-frame {
+    inset: -16px -10px;
+  }
+}
+
+/* One entrance: the titles slide in, the frame locks on, then the
+   glitch loop (ReelHero.tsx) takes over. */
+.sg-lb-in {
+  animation: sg-lb-slide 800ms var(--ease-out) backwards;
+}
+.sg-lb-role .sg-lb-in {
+  animation-delay: 140ms;
+}
+.sg-lb-frame i {
+  animation: sg-lb-lock 560ms steps(4) backwards;
+}
+.sg-lb-title.is-glitch {
+  animation: sg-lb-glitch 460ms steps(1);
+}
+@keyframes sg-lb-slide {
+  from {
+    transform: translateX(-6%);
+    opacity: 0;
+  }
+}
+@keyframes sg-lb-lock {
+  from {
+    transform: translate(var(--x), var(--y));
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes sg-lb-glitch {
+  0% {
+    transform: translate(5px, -2px);
+    text-shadow: -6px 0 var(--lb-split-r), 6px 0 var(--lb-split-b);
+  }
+  20% {
+    transform: translate(-5px, 2px);
+    text-shadow: 6px 0 var(--lb-split-r), -6px 0 var(--lb-split-b);
+  }
+  40% {
+    transform: translate(2px, 1px);
+    text-shadow: -3px 0 var(--lb-split-r), 3px 0 var(--lb-split-b);
+  }
+  60% {
+    transform: translate(-1px, 0);
+    text-shadow: 2px 0 var(--lb-split-r), -2px 0 var(--lb-split-b);
+  }
+  80% {
+    transform: none;
+    text-shadow: var(--lb-ab);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg-lb-in,
+  .sg-lb-frame i,
+  .sg-lb-crt i,
+  .sg-lb-title.is-glitch {
+    animation: none !important;
+  }
+}
+
 .sg-actions {
   display: flex;
   flex-wrap: wrap;
@@ -561,97 +884,6 @@ html {
   object-fit: cover;
   display: block;
 }
-.sg-roll {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 18%;
-  top: -20%;
-  z-index: 4;
-  pointer-events: none;
-  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, calc(0.06 * var(--fx))), transparent);
-  /* Moved with transform, not top, so the compositor runs it and the
-     main thread never lays the page out again for it. translateY's %
-     is of the bar's own height (18% of the screen): 140% of the screen
-     (top -20% to 120%) is 140 / 18 ≈ 778% of the bar. */
-  will-change: transform;
-  animation: sg-roll 7s linear infinite;
-}
-@keyframes sg-roll {
-  to {
-    transform: translateY(778%);
-  }
-}
-.sg-osd {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(10px, 2vw, 22px);
-  pointer-events: none;
-}
-.sg-osd-row {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  color: var(--osd);
-}
-.sg-osd-row span {
-  font-family: var(--font-mono);
-  font-size: clamp(9px, 1.1vw, 12px);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-  background: var(--scrim);
-  padding: 3px 6px;
-  border-radius: var(--radius-tag);
-}
-.sg-rec {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.sg-rec::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-dot);
-  background: var(--signal);
-  box-shadow: 0 0 8px var(--signal);
-  animation: sg-blink 1.2s var(--ease-step) infinite;
-}
-@keyframes sg-blink {
-  50% {
-    opacity: 0.15;
-  }
-}
-.sg-play {
-  pointer-events: auto;
-  align-self: center;
-  width: clamp(64px, 9vw, 84px);
-  aspect-ratio: 1;
-  border-radius: var(--radius-dot);
-  border: 1.5px solid var(--osd);
-  background: var(--scrim);
-  color: var(--osd);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition:
-    transform var(--duration-mid) var(--ease-out),
-    background var(--duration-fast),
-    border-color var(--duration-fast),
-    color var(--duration-fast);
-}
-.sg-play:hover {
-  transform: scale(1.08);
-  background: var(--signal);
-  border-color: var(--signal);
-  color: var(--on-signal);
-}
-
 /* ── ticker ── */
 .sg-ticker {
   border-block: 1px solid var(--line-hex);
@@ -1620,7 +1852,6 @@ textarea.sg-input {
 @media (prefers-reduced-motion: reduce) {
   .sg-boot #sg-screen,
   .sg-ticker-track,
-  .sg-roll,
   .sg-rec::before,
   [data-wipe].sg-in h2,
   .sg-form-off,
@@ -1648,10 +1879,6 @@ textarea.sg-input {
    390px (iPhone 12–15) and 430px (iPhone Plus / Pro Max). Thumbs need
    ~44px to hit something reliably, so tappable bits grow here. */
 @media (max-width: 520px) {
-  /* Scales from 34px on a 360px phone to ~41px on a 430px one. */
-  .sg-hero-name {
-    font-size: clamp(34px, 9.6vw, 44px);
-  }
   /* A headshot, not a poster: leave room to see the words beside it. */
   .sg-about-fig {
     max-width: 240px;

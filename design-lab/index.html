@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Hero options for Matt Guidry, video producer and animator in Louisiana." />
+<title>Hero lab, round 3: Matt Guidry</title>
+<style>
+/* Hallmark · redesign: full (hero only) · theme: brand (Signal: black, signal orange, ice; Unbounded, Instrument Sans, JetBrains Mono) · genre: atmospheric · job: hire, the action in the hero and the nav · nav: Tuner, wordmark with a tally light, three links with a sliding needle, Call · hero: four postures to choose from (Title card, Opening title, Letterbox, Poster) · signature: orange camera-framing corners round the title card · copy: verbatim */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V4 · weakest: P, the brand's broadcast idea was carrying the old hero; the new one argues for the reel as a film, title card first, picture second */
+/* Owner's choices, kept over the linter: the glitch repeats every 3 to 5 s (stops under reduced motion and in a hidden tab); both titles wholly italic; the wordmark in Unbounded caps, taken from the Bezel nav. */
+
+/* ── Fonts: the same Fontsource files the site self-hosts ── */
+@font-face { font-family: "Unbounded"; font-weight: 800; font-display: swap; src: url(/site/node_modules/@fontsource/unbounded/files/unbounded-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 400; font-display: swap; src: url(/site/node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 500; font-display: swap; src: url(/site/node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 600; font-display: swap; src: url(/site/node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 600; font-style: italic; font-display: swap; src: url(/site/node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-600-italic.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url(/site/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2) format("woff2"); }
+
+/* ── Tokens: Signal, from site/app/globals.css, plus the few this hero needs ── */
+:root {
+  color-scheme: dark;
+  --bg: #050506;
+  --bg-raised: #0d0e12;
+  --ink: #e4ecff;
+  --ink-dim: #7d879e;
+  --signal: #ff4d1f;
+  --on-signal: #050506;
+  --ice: #9db8ff;
+  --line: #3b4661;
+  --line-control: #5e6b8c;
+  --line-soft: rgba(59, 70, 97, 0.7);
+  --scrim: rgba(5, 5, 6, 0.84);
+  --scrim-chip: rgba(5, 5, 6, 0.58);
+  --chip-edge: rgba(228, 236, 255, 0.28);
+  --picture-fade: rgba(5, 5, 6, 0.78);
+  --glow-signal: rgba(255, 77, 31, 0.8);
+  --split-r: rgba(255, 77, 31, 0.95);
+  --split-b: rgba(111, 155, 255, 0.95);
+  /* Calmer colours for the role line, to compare with signal orange. */
+  --role-ice: #9db8ff;
+  --role-bone: #e6dccb;
+  --role-ember: #d08462;
+  --role-steel: #aab6cc;
+  /* The original hero's split: orange a hair left, blue a hair right, a faint halo. */
+  --ab-r: rgba(255, 77, 31, 0.85);
+  --ab-b: rgba(111, 155, 255, 0.85);
+  --ab-halo: rgba(228, 236, 255, 0.22);
+  /* The original reel's CRT, at the site's --fx 0.7. */
+  --scanline: rgba(0, 0, 0, 0.24);
+  --crt-edge: rgba(0, 0, 0, 0.52);
+  --crt-roll: rgba(255, 255, 255, 0.05);
+  /* Reel borders. */
+  --sprocket: rgba(228, 236, 255, 0.78);
+  --tube-shade: rgba(0, 0, 0, 0.7);
+  --glass: rgba(228, 236, 255, 0.07);
+  --gate-line: rgba(228, 236, 255, 0.26);
+  --vignette: rgba(5, 5, 6, 0.55);
+  --split-r-soft: rgba(255, 77, 31, 0.8);
+  --split-b-soft: rgba(111, 155, 255, 0.8);
+  /* Lab chrome only, not part of any design. */
+  --lab-bg: #1b1c22;
+  --lab-edge: #3a3c46;
+  --lab-ink: #c8cbd6;
+  --lab-dim: #8d91a0;
+  --lab-on: #e8eaf0;
+  --lab-on-ink: #111214;
+  --lab-hover: #2a2c35;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --pad: clamp(16px, 3.2vw, 40px);
+  --navh: 64px;
+  --display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { background: var(--bg); scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--signal); color: var(--on-signal); }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; transition: none; }
+video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.wrap { width: 100%; max-width: 1360px; margin: 0 auto; padding-inline: var(--pad); }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 24px; font: 600 15px/1 var(--sans); transition: background-color 180ms, box-shadow 180ms; }
+.btn-primary { background: var(--signal); color: var(--on-signal); }
+.btn-primary:hover { background: var(--ink); }
+.btn-ghost { box-shadow: inset 0 0 0 1px var(--line-control); }
+.btn-ghost:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.btn:active, .call:active, .reel:active .chip { transform: translateY(1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.play-ico { width: 10px; height: 10px; flex: none; }
+
+/* ═══ NAV: TUNER ═══
+   Transparent on the black until you scroll, then a blurred bar. The
+   wordmark carries a steady orange tally light, the light a camera
+   shows when it is rolling. One orange needle slides to the link you
+   point at and settles on the section you are reading. */
+.nav { position: sticky; top: 0; z-index: 50; transition: background-color 300ms, box-shadow 300ms; }
+.nav.is-scrolled { background: var(--scrim); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: inset 0 -1px 0 var(--line-soft); }
+.bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; height: var(--navh); padding-inline: var(--pad); }
+.mark { display: inline-flex; align-items: center; gap: 12px; font: 800 15px/1 var(--display); text-transform: uppercase; white-space: nowrap; }
+.tally { width: 10px; height: 10px; background: var(--signal); }
+.links { position: relative; display: flex; gap: 0; }
+.links a { padding: 12px 16px; font: 500 15px/1 var(--sans); color: var(--ink-dim); transition: color 180ms; }
+.links a:hover, .links a.is-on { color: var(--ink); }
+.needle { position: absolute; bottom: 4px; left: 0; height: 2px; width: 0; background: var(--signal); opacity: 0; transition: transform 460ms var(--ease-out), opacity 200ms; transform-origin: left; }
+.bar-right { display: flex; align-items: center; gap: 8px; }
+.call { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; font: 600 14px/1 var(--sans); box-shadow: inset 0 0 0 1px var(--line-control); transition: box-shadow 180ms; }
+.call:hover { box-shadow: inset 0 0 0 1px var(--signal); }
+.call svg { width: 16px; height: 16px; }
+.menu-btn { display: none; height: 40px; padding: 0 16px; font: 600 14px/1 var(--sans); box-shadow: inset 0 0 0 1px var(--line-control); }
+@media (max-width: 760px) {
+  .links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; background: var(--scrim); padding: 8px var(--pad) 16px; box-shadow: inset 0 -1px 0 var(--line); }
+  .bar.is-open .links { display: flex; }
+  .links a { padding: 12px 0; font-size: 20px; }
+  .needle { display: none; }
+  .menu-btn { display: inline-block; }
+  .hide-sm { display: none; }
+}
+
+/* ═══ Shared hero parts ═══ */
+.hero { display: none; position: relative; }
+body.ha .hero-a, body.hb .hero-b, body.hc .hero-c, body.hd .hero-d { display: block; }
+.title { margin: 0; font: italic 600 min(var(--fit, 18vw), var(--cap, 260px))/0.86 var(--sans); letter-spacing: -0.045em; white-space: nowrap; padding-right: 0.06em; overflow-wrap: break-word; min-width: 0; }
+.title-in { display: inline-block; }
+/* Always on: the slight 3D split the old hero had, sized with the type. */
+.title { --ab: -0.02em 0 var(--ab-r), 0.02em 0 var(--ab-b), 0 0 0.1em var(--ab-halo); text-shadow: var(--ab); }
+.role { color: var(--role, var(--signal)); }
+body.r-ice { --role: var(--role-ice); }
+body.r-bone { --role: var(--role-bone); }
+body.r-ember { --role: var(--role-ember); }
+body.r-steel { --role: var(--role-steel); }
+.lede { margin: 0; max-width: 46ch; color: var(--ink-dim); font-size: 18px; }
+.reel { position: relative; display: block; width: 100%; overflow: hidden; background: var(--bg); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); }
+.reel video { pointer-events: none; }
+.chip { position: absolute; right: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; background: var(--scrim-chip); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px var(--chip-edge); font: 500 13px/1 var(--sans); transition: background-color 180ms, color 180ms, box-shadow 180ms; }
+.chip span { font: 400 13px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-dim); transition: color 180ms; }
+.reel:hover .chip, .reel:focus-visible .chip { background: var(--signal); color: var(--on-signal); box-shadow: none; }
+.reel:hover .chip span, .reel:focus-visible .chip span { color: var(--on-signal); }
+.reel:focus-visible { outline-offset: -2px; }
+
+/* The camera-framing corners. Set out in the margin, never on text. */
+.frame { position: absolute; inset: calc(-1 * var(--fy, 24px)) calc(-1 * var(--fx, 24px)); pointer-events: none; }
+.frame i { position: absolute; width: clamp(24px, 3vw, 44px); height: clamp(24px, 3vw, 44px); border: 0 solid var(--signal); }
+.frame i:nth-child(1) { top: 0; left: 0; border-width: 2px 0 0 2px; --x: -12px; --y: -12px; }
+.frame i:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; --x: 12px; --y: -12px; }
+.frame i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; --x: -12px; --y: 12px; }
+.frame i:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; --x: 12px; --y: 12px; }
+
+/* One entrance: the titles slide in, the frame locks on, then the glitch. */
+body.go .title-in { animation: slide-in 800ms var(--ease-out) backwards; }
+body.go .title + .title .title-in, body.go [data-late] .title-in { animation-delay: 140ms; }
+body.go .frame i { animation: lock 560ms steps(4) backwards; }
+.title.is-glitch { animation: glitch 460ms steps(1); }
+@keyframes slide-in { from { transform: translateX(-6%); opacity: 0; } }
+@keyframes lock { from { transform: translate(var(--x), var(--y)); opacity: 0; } 30% { opacity: 1; } }
+@keyframes glitch {
+  0% { transform: translate(5px, -2px); text-shadow: -6px 0 var(--split-r), 6px 0 var(--split-b); }
+  20% { transform: translate(-5px, 2px); text-shadow: 6px 0 var(--split-r), -6px 0 var(--split-b); }
+  40% { transform: translate(2px, 1px); text-shadow: -3px 0 var(--split-r-soft), 3px 0 var(--split-b-soft); }
+  60% { transform: translate(-1px, 0); text-shadow: 2px 0 var(--split-r-soft), -2px 0 var(--split-b-soft); }
+  80% { transform: none; text-shadow: var(--ab); }
+}
+
+/* ════ A · TITLE CARD ════
+   The approved version, made to fit: the name and what he does
+   bookend the reel at the column's width, capped by the screen's
+   height so the sentence and Start a project are on the first screen
+   of a 1280 x 800 laptop. */
+.hero-a { padding-block: 52px 40px; }
+.hero-a .shot { position: relative; --fy: 24px; --fx: calc(0.6 * var(--pad)); }
+.hero-a .t1 { --cap: 23vh; margin-bottom: 16px; }
+.hero-a .t2 { --cap: 13vh; margin-top: 16px; }
+.hero-a .reel { height: max(240px, calc(100svh - var(--navh) - var(--h1) - var(--h2) - 236px)); }
+.hero-a .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px 40px; flex-wrap: wrap; margin-top: 40px; }
+
+/* ════ B · OPENING TITLE ════
+   The film starts before the title does. The reel fills the screen
+   inside the column; the name comes up over the bottom of the picture
+   the way a title comes up over an opening shot, with what he does
+   beside it in orange. A plain dark fade at the foot of the picture
+   keeps the type legible on any frame. */
+.hero-b { padding-block: 40px 40px; }
+.hero-b .shot { position: relative; --fy: 16px; --fx: calc(0.6 * var(--pad)); }
+.hero-b .reel { height: max(420px, calc(100svh - var(--navh) - 160px)); }
+.hero-b .reel::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(to top, var(--picture-fade), transparent); pointer-events: none; }
+.hero-b .over { position: absolute; left: clamp(16px, 3vw, 40px); right: clamp(16px, 3vw, 40px); bottom: clamp(16px, 3vw, 40px); z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 64px; pointer-events: none; }
+.hero-b .t1 { --cap: 150px; }
+.hero-b .t2 { --cap: 56px; margin-bottom: 0.2em; }
+.hero-b .chip { top: 16px; bottom: auto; }
+.hero-b .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px 40px; flex-wrap: wrap; margin-top: 32px; }
+
+/* ════ C · LETTERBOX ════
+   A cinema screen between two black mattes. The name sits on the top
+   matte, flush left and roman; what he does sits on the bottom matte,
+   flush right; the sentence and the actions take the space left of
+   it. The diagonal, top left to bottom right, is how the eye reads a
+   film title card. */
+.hero-c { padding-block: 52px 40px; --bz: 1px; --gap: 32px; --lift: 28px; }
+/* One rhythm round the reel: whatever border it wears (--bz, set per
+   border below), the border's outer edge lines up with the text column
+   and sits the same --gap from the name above and the copy below. */
+body.b-signal .hero-c { --bz: 2px; }
+body.b-monitor .hero-c { --bz: 15px; }
+body.b-tube .hero-c { --bz: 11px; }
+body.b-mat .hero-c { --bz: 9px; }
+.hero-c .shot { position: relative; --fy: 24px; --fx: calc(0.6 * var(--pad)); }
+.hero-c .title { font-style: normal; letter-spacing: -0.04em; }
+/* --lift: extra air under the name, so it stands off the bezel. (Put on the
+   reel's margin: the two margins would collapse into one if split.) */
+.hero-c .t1 { --cap: 22vh; margin-bottom: 0; }
+.hero-c .reel { width: calc(100% - 2 * var(--bz)); margin: calc(var(--bz) + var(--gap) + var(--lift)) var(--bz) calc(var(--bz) + var(--gap)); aspect-ratio: 2.39 / 1; max-height: max(260px, calc(100svh - var(--navh) - var(--h1) - 300px)); }
+.hero-c .below { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); align-items: end; gap: 24px 48px; margin-top: 0; }
+.hero-c .t2 { --cap: min(11vh, 6.4vw, 104px); text-align: right; }
+.hero-c .left { display: grid; gap: 20px; align-content: end; }
+/* Full screen: the name stands clear of the reel, and the reel takes
+   the screen down to the role line, up to a 1.78 : 1 frame. The
+   sentence and the actions sit under the role, just past the fold. */
+@media (min-width: 761px) {
+  .hero-c .reel { aspect-ratio: auto; max-height: none; height: clamp(280px, calc(100svh - var(--navh) - var(--h1) - var(--h2, 80px) - 2 * (var(--bz) + var(--gap)) - var(--lift) - 84px), calc(min(100vw, 1360px) / 1.78)); }
+  .hero-c .below { align-items: start; }
+}
+
+/* Retro CRT, as the old hero had it: scanlines, a dark vignette and a
+   faint bright band that rolls down the tube every 7 seconds. */
+.crt { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; background: repeating-linear-gradient(to bottom, transparent 0 2px, var(--scanline) 2px 3px), radial-gradient(ellipse at center, transparent 55%, var(--crt-edge) 100%); }
+.crt i { position: absolute; left: 0; right: 0; top: -20%; height: 18%; background: linear-gradient(to bottom, transparent, var(--crt-roll), transparent); will-change: transform; animation: crt-roll 7s linear infinite; }
+@keyframes crt-roll { to { transform: translateY(778%); } }
+.hero-c .reel video { filter: contrast(1.06) saturate(1.08); }
+.hero-c .chip, .hero-c .fx.tag { z-index: 3; }
+
+/* ── Reel borders, switchable in the lab. All sit outside the picture
+   (box-shadow) or on its own edge, so the layout never moves. ── */
+.hero-c .reel { transition: box-shadow 300ms, border-radius 300ms; }
+.hero-c .reel::before, .hero-c .reel::after { content: none; }
+/* 1 Hairline: one quiet line, the brand's frame colour. */
+body.b-hairline .hero-c .reel { box-shadow: 0 0 0 1px var(--line); }
+/* 2 Signal: a 2px orange rule, the tally colour, the reel marked live. */
+body.b-signal .hero-c .reel { box-shadow: 0 0 0 2px var(--signal); }
+/* 3 Monitor: a broadcast monitor's bezel, a dark raised band with an edge. */
+body.b-monitor .hero-c .reel { box-shadow: 0 0 0 1px var(--line), 0 0 0 14px var(--bg-raised), 0 0 0 15px var(--line-control); }
+/* 4 Tube: a CRT's glass, rounded corners, shaded edges and a sheen. */
+body.b-tube .hero-c .reel { border-radius: 28px / 36px; box-shadow: 0 0 0 10px var(--bg-raised), 0 0 0 11px var(--line-control); }
+body.b-tube .hero-c .reel::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 80px 10px var(--tube-shade); background: linear-gradient(160deg, var(--glass) 0%, transparent 40%); }
+/* 5 Film: perforated strip edges, the reel as a length of film. */
+body.b-film .hero-c .reel { box-shadow: 0 0 0 1px var(--line); }
+body.b-film .hero-c .reel::before, body.b-film .hero-c .reel::after { content: ""; position: absolute; left: 0; right: 0; height: 24px; z-index: 2; pointer-events: none; background: var(--bg) repeating-linear-gradient(to right, transparent 0 10px, var(--sprocket) 10px 22px, transparent 22px 32px) 0 center / 100% 10px no-repeat; }
+body.b-film .hero-c .reel::before { top: 0; }
+body.b-film .hero-c .reel::after { bottom: 0; }
+body.b-film .hero-c .chip, body.b-film .hero-c .tc { bottom: 36px; }
+body.b-film .hero-c .slate { top: 36px; }
+/* 6 Mat: a double rule with black between, a framed print. */
+body.b-mat .hero-c .reel { box-shadow: 0 0 0 1px var(--line-control), 0 0 0 8px var(--bg), 0 0 0 9px var(--line); }
+
+/* Letterbox embellishments, each switchable in the lab. */
+.fx { display: none; position: absolute; pointer-events: none; }
+.tag { left: 16px; height: 36px; padding: 0 12px; align-items: center; gap: 8px; background: var(--scrim-chip); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px var(--chip-edge); font: 500 13px/1 var(--sans); }
+/* Running timecode: the reel's own clock, hours to frames. */
+.tc { bottom: 16px; font: 400 13px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.tc .rec { width: 8px; height: 8px; background: var(--signal); }
+body.e-tc .tc { display: inline-flex; }
+/* Slate: what this is and when, top left. */
+.slate { top: 16px; }
+.slate span { color: var(--ink-dim); }
+body.e-slate .slate { display: inline-flex; }
+/* Camera gate: title-safe hairlines, a centre cross and a soft vignette. */
+.gate { inset: 0; box-shadow: inset 0 0 120px 20px var(--vignette); }
+.gate::before { content: ""; position: absolute; inset: 7% 5%; box-shadow: inset 0 0 0 1px var(--gate-line); }
+.gate::after { content: ""; position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; transform: translate(-50%, -50%); background: linear-gradient(var(--gate-line), var(--gate-line)) center / 1px 100% no-repeat, linear-gradient(var(--gate-line), var(--gate-line)) center / 100% 1px no-repeat; }
+body.e-gate .gate { display: block; }
+/* Film grain, moving a few steps a second. */
+.grain { inset: -20%; opacity: 0.14; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); animation: grain 600ms steps(6) infinite; }
+body.e-grain .grain { display: block; }
+@keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-4%, 3%); } 40% { transform: translate(3%, -5%); } 60% { transform: translate(-6%, -2%); } 80% { transform: translate(5%, 4%); } }
+
+/* ════ D · POSTER ════
+   A one-sheet: the name stacked and set to the width of its column,
+   what he does under it, the sentence and the actions; the reel
+   stands beside it, tall, framed by the corners. Text left, picture
+   right, each given its full height. */
+.hero-d { padding-block: 40px 40px; }
+.hero-d .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 64px); align-items: center; min-height: calc(100svh - var(--navh) - 80px); }
+.hero-d .stack { display: grid; gap: 24px; }
+.hero-d .t1 { --cap: 30vh; line-height: 0.84; }
+.hero-d .t1 span.l { display: block; }
+.hero-d .t2 { --cap: 9vh; }
+.hero-d .shot { position: relative; --fy: 16px; --fx: 16px; }
+.hero-d .reel { height: calc(100svh - var(--navh) - 112px); min-height: 420px; }
+
+@media (max-width: 760px) {
+  .hero-a, .hero-c { padding-top: 40px; }
+  .hero-a .reel, .hero-b .reel { height: auto; aspect-ratio: 4 / 5; }
+  .hero-b .over { flex-direction: column; align-items: stretch; gap: 8px; }
+  .hero-b .t1, .hero-b .t2 { --cap: 400px; }
+  .hero-c { --gap: 20px; --lift: 12px; }
+  .hero-c .reel { max-height: none; aspect-ratio: 4 / 3; }
+  .hero-c .below { grid-template-columns: minmax(0, 1fr); }
+  .hero-c .t2 { text-align: left; order: -1; }
+  .hero-d .grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .hero-d .reel { height: auto; aspect-ratio: 4 / 5; min-height: 0; }
+}
+
+/* ── After the hero: a slice of the existing site ── */
+.stub { padding-block: 64px; border-top: 1px solid var(--line); }
+.stub h2 { text-wrap: balance; margin: 0 0 8px; font: 800 clamp(28px, 4vw, 48px)/1 var(--display); text-transform: uppercase; }
+.stub p { margin: 0 0 24px; color: var(--ink-dim); }
+.stub-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.stub-row img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; box-shadow: 0 0 0 1px var(--line); }
+@media (max-width: 760px) { .stub-row { grid-template-columns: minmax(0, 1fr); } }
+.stub-short { min-height: 50vh; }
+
+/* ── The lab switcher. Not part of any design. ── */
+.lab { position: fixed; right: 12px; top: 50%; transform: translateY(-50%); max-height: calc(100vh - 24px); overflow-y: auto; z-index: 100; display: grid; gap: 4px; padding: 8px; background: var(--lab-bg); border: 1px solid var(--lab-edge); border-radius: 10px; font: 500 13px/1 var(--sans); color: var(--lab-ink); }
+.lab b { font-weight: 600; color: var(--lab-dim); padding: 4px 8px; }
+.lab button { padding: 8px 12px; border-radius: 6px; text-align: left; color: var(--lab-ink); }
+.lab button[aria-pressed="true"] { background: var(--lab-on); color: var(--lab-on-ink); }
+.lab button:hover:not([aria-pressed="true"]) { background: var(--lab-hover); }
+.lab.is-min button[data-hero], .lab.is-min .lab-c { display: none; }
+body:not(.hc) .lab-c { display: none; }
+.lab b.lab-c { margin-top: 8px; }
+@media (max-width: 760px) { .lab { top: auto; bottom: 8px; left: 8px; right: 8px; transform: none; grid-auto-flow: column; justify-content: start; overflow-x: auto; } .lab button { white-space: nowrap; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body class="ha">
+
+<header class="nav">
+  <div class="bar">
+    <a class="mark" href="#top"><span class="tally" aria-hidden="true"></span>Matt Guidry</a>
+    <nav class="links" aria-label="Sections"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a><span class="needle" aria-hidden="true"></span></nav>
+    <div class="bar-right">
+      <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+      <a class="call" href="tel:+13375198025"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Call<span class="hide-sm"> 337-519-8025</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ════ A · Title card ════ -->
+  <section class="hero hero-a" aria-labelledby="a-name">
+    <div class="wrap">
+      <div class="shot">
+        <span class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <h1 class="title t1" id="a-name" data-fit><span class="title-in">Matt Guidry</span></h1>
+        <button class="reel" type="button" aria-label="Play the full showreel with sound, 0:59">
+          <video src="/site/public/work/reel-loop.mp4" poster="/site/public/work/reel-poster.jpg" muted loop playsinline aria-hidden="true"></video>
+          <span class="chip" aria-hidden="true"><svg class="play-ico" viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play reel <span>0:59</span></span>
+        </button>
+        <p class="title t2 role" data-fit><span class="title-in">Video &amp; Animation</span></p>
+      </div>
+      <div class="foot">
+        <p class="lede">Logo animation, documentary and motion graphics for brands, organizations and local businesses.</p>
+        <div class="actions"><a class="btn btn-primary" href="#contact">Start a project</a><a class="btn btn-ghost" href="#work">See the work</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ B · Opening title ════ -->
+  <section class="hero hero-b" aria-labelledby="b-name">
+    <div class="wrap">
+      <div class="shot">
+        <span class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <button class="reel" type="button" aria-label="Play the full showreel with sound, 0:59">
+          <video src="/site/public/work/reel-loop.mp4" poster="/site/public/work/reel-poster.jpg" muted loop playsinline aria-hidden="true"></video>
+          <span class="chip" aria-hidden="true"><svg class="play-ico" viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play reel <span>0:59</span></span>
+        </button>
+        <div class="over">
+          <h1 class="title t1" id="b-name" data-fit-max="0.58"><span class="title-in">Matt Guidry</span></h1>
+          <p class="title t2 role" data-late data-fit-max="0.4"><span class="title-in">Video &amp; Animation</span></p>
+        </div>
+      </div>
+      <div class="foot">
+        <p class="lede">Logo animation, documentary and motion graphics for brands, organizations and local businesses.</p>
+        <div class="actions"><a class="btn btn-primary" href="#contact">Start a project</a><a class="btn btn-ghost" href="#work">See the work</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ C · Letterbox ════ -->
+  <section class="hero hero-c" aria-labelledby="c-name">
+    <div class="wrap">
+      <div class="shot">
+        <span class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <h1 class="title t1" id="c-name" data-fit><span class="title-in">Matt Guidry</span></h1>
+        <button class="reel" type="button" aria-label="Play the full showreel with sound, 0:59">
+          <video src="/site/public/work/reel-loop.mp4" poster="/site/public/work/reel-poster.jpg" muted loop playsinline aria-hidden="true"></video>
+          <span class="crt" aria-hidden="true"><i></i></span>
+          <span class="fx grain" aria-hidden="true"></span>
+          <span class="fx gate" aria-hidden="true"></span>
+          <span class="fx tag slate" aria-hidden="true">Showreel <span>2026</span></span>
+          <span class="fx tag tc" aria-hidden="true"><span class="rec"></span><span data-tc>00:00:00:00</span></span>
+          <span class="chip" aria-hidden="true"><svg class="play-ico" viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play reel <span>0:59</span></span>
+        </button>
+        <div class="below">
+          <div class="left">
+            <p class="lede">Logo animation, documentary and motion graphics for brands, organizations and local businesses.</p>
+            <div class="actions"><a class="btn btn-primary" href="#contact">Start a project</a><a class="btn btn-ghost" href="#work">See the work</a></div>
+          </div>
+          <p class="title t2 role" data-late><span class="title-in">Video &amp; Animation</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ D · Poster ════ -->
+  <section class="hero hero-d" aria-labelledby="d-name">
+    <div class="wrap">
+      <div class="grid">
+        <div class="stack">
+          <h1 class="title t1" id="d-name" data-fit><span class="title-in"><span class="l">Matt</span><span class="l">Guidry</span></span></h1>
+          <p class="title t2 role" data-fit data-late><span class="title-in">Video &amp; Animation</span></p>
+          <p class="lede">Logo animation, documentary and motion graphics for brands, organizations and local businesses.</p>
+          <div class="actions"><a class="btn btn-primary" href="#contact">Start a project</a><a class="btn btn-ghost" href="#work">See the work</a></div>
+        </div>
+        <div class="shot">
+          <span class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <button class="reel" type="button" aria-label="Play the full showreel with sound, 0:59">
+            <video src="/site/public/work/reel-loop.mp4" poster="/site/public/work/reel-poster.jpg" muted loop playsinline aria-hidden="true"></video>
+            <span class="chip" aria-hidden="true"><svg class="play-ico" viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play reel <span>0:59</span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stub wrap" id="work">
+    <h2>Logo Animation</h2>
+    <p>Short stings that make a mark move the way the brand feels.</p>
+    <div class="stub-row">
+      <img src="/site/public/work/_r/logo-clearway-800.webp" alt="" />
+      <img src="/site/public/work/_r/logo-dei-800.webp" alt="" />
+      <img src="/site/public/work/_r/logo-josh-800.webp" alt="" />
+    </div>
+  </section>
+  <section class="stub stub-short wrap" id="about"><h2>Behind the edit</h2><p>The about section, as it is today.</p></section>
+  <section class="stub stub-short wrap" id="contact"><h2>Start a project</h2><p>The contact form, as it is today.</p></section>
+</main>
+
+<div class="lab" role="toolbar" aria-label="Design lab">
+  <b>Hero</b>
+  <button type="button" data-hero="a">A Title card</button>
+  <button type="button" data-hero="b">B Opening title</button>
+  <button type="button" data-hero="c">C Letterbox</button>
+  <button type="button" data-hero="d">D Poster</button>
+  <b class="lab-c">Reel extras</b>
+  <button class="lab-c" type="button" data-fx="tc">Timecode</button>
+  <button class="lab-c" type="button" data-fx="slate">Slate</button>
+  <button class="lab-c" type="button" data-fx="gate">Camera gate</button>
+  <button class="lab-c" type="button" data-fx="grain">Film grain</button>
+  <b class="lab-c">Role colour</b>
+  <button class="lab-c" type="button" data-role="signal">Signal orange</button>
+  <button class="lab-c" type="button" data-role="ice">Ice blue</button>
+  <button class="lab-c" type="button" data-role="bone">Bone</button>
+  <button class="lab-c" type="button" data-role="ember">Ember</button>
+  <button class="lab-c" type="button" data-role="steel">Steel</button>
+  <b class="lab-c">Reel border</b>
+  <button class="lab-c" type="button" data-border="hairline">Hairline</button>
+  <button class="lab-c" type="button" data-border="signal">Signal line</button>
+  <button class="lab-c" type="button" data-border="monitor">Monitor bezel</button>
+  <button class="lab-c" type="button" data-border="tube">CRT tube</button>
+  <button class="lab-c" type="button" data-border="film">Film strip</button>
+  <button class="lab-c" type="button" data-border="mat">Double mat</button>
+  <button type="button" data-lab-min aria-label="Hide the switcher">Hide</button>
+</div>
+
+<script>
+(() => {
+  history.scrollRestoration = "manual";
+  window.scrollTo(0, 0);
+  const body = document.body;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // State lives in the hash: #hc.tc.gate.ice = hero C, timecode and gate on, ice role.
+  const parts = location.hash.slice(1).split(".");
+  let hero = (parts[0].match(/^h([abcd])$/) || [])[1] || "c";
+  const FX = ["tc", "slate", "gate", "grain"], ROLES = ["signal", "ice", "bone", "ember", "steel"];
+  let fx = new Set(parts.length > 1 ? parts.filter((p) => FX.includes(p)) : ["tc"]);
+  let role = parts.find((p) => ROLES.includes(p)) || "signal";
+  let border = (parts.find((p) => p.startsWith("b-")) || "b-monitor").slice(2);
+  function syncOptions() {
+    FX.forEach((f) => body.classList.toggle(`e-${f}`, fx.has(f)));
+    ROLES.forEach((r) => body.classList.toggle(`r-${r}`, r === role));
+    ["hairline", "signal", "monitor", "tube", "film", "mat"].forEach((b) => body.classList.toggle(`b-${b}`, b === border));
+    document.querySelectorAll("[data-border]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.border === border)));
+    document.querySelectorAll("[data-fx]").forEach((b) => b.setAttribute("aria-pressed", String(fx.has(b.dataset.fx))));
+    document.querySelectorAll("[data-role]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.role === role)));
+    history.replaceState(null, "", `#h${hero}.${[...fx].join(".")}${fx.size ? "." : ""}${role}.b-${border}`);
+  }
+
+  function active() { return document.querySelector(`.hero-${hero}`); }
+
+  function apply(fromClick) {
+    "abcd".split("").forEach((h) => body.classList.toggle(`h${h}`, h === hero));
+    syncOptions();
+    document.querySelectorAll("[data-hero]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.hero === hero)));
+    document.querySelectorAll(".hero").forEach((s) => {
+      const v = s.querySelector("video");
+      if (s === active()) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause();
+    });
+    if (fromClick) window.scrollTo({ top: 0, behavior: "instant" });
+    fit();
+    entrance();
+  }
+  document.querySelectorAll("[data-hero]").forEach((b) => b.addEventListener("click", () => { hero = b.dataset.hero; apply(true); }));
+  document.querySelectorAll("[data-fx]").forEach((b) => b.addEventListener("click", () => { const f = b.dataset.fx; fx.has(f) ? fx.delete(f) : fx.add(f); syncOptions(); }));
+  document.querySelectorAll("[data-role]").forEach((b) => b.addEventListener("click", () => { role = b.dataset.role; syncOptions(); }));
+  document.querySelectorAll("[data-border]").forEach((b) => b.addEventListener("click", () => { border = b.dataset.border; syncOptions(); }));
+  // Timecode: the loop's own clock at 24 frames a second.
+  const tcEl = document.querySelector("[data-tc]"), tcVid = document.querySelector(".hero-c video");
+  const p2 = (n) => String(n).padStart(2, "0");
+  (function tick() {
+    if (hero === "c" && fx.has("tc")) {
+      const t = tcVid.currentTime || 0;
+      tcEl.textContent = `00:${p2(Math.floor(t / 60))}:${p2(Math.floor(t % 60))}:${p2(Math.floor((t % 1) * 24))}`;
+    }
+    requestAnimationFrame(tick);
+  })();
+  document.querySelector("[data-lab-min]").addEventListener("click", (e) => {
+    const lab = e.currentTarget.parentElement; lab.classList.toggle("is-min");
+    e.currentTarget.textContent = lab.classList.contains("is-min") ? "Show" : "Hide";
+  });
+  document.querySelectorAll(".reel").forEach((r) => r.addEventListener("click", () => alert("Opens the full showreel with sound (the site's existing lightbox).")));
+
+  // ── Fit: a [data-fit] title runs exactly its column's width, up to its
+  //    --cap; [data-fit-max] stops at that share of the width instead. ──
+  function fit() {
+    const sec = active();
+    sec.querySelectorAll(".title").forEach((el, i) => {
+      if (!el.hasAttribute("data-fit") && !el.hasAttribute("data-fit-max")) { el.style.removeProperty("--fit"); return; }
+      el.style.setProperty("--fit", "100px");
+      el.style.setProperty("--cap", "100000px");
+      const share = innerWidth <= 760 ? 1 : parseFloat(el.dataset.fitMax || "1");
+      const avail = el.parentElement.clientWidth * share;
+      el.style.width = "max-content";
+      const w = el.offsetWidth;
+      el.style.width = "";
+      el.style.removeProperty("--cap");
+      el.style.setProperty("--fit", `${((100 * avail) / w).toFixed(2)}px`);
+    });
+    // Each title's real height, for the reel to take what is left.
+    sec.querySelectorAll(".title").forEach((el, i) => sec.style.setProperty(`--h${i + 1}`, `${el.getBoundingClientRect().height.toFixed(1)}px`));
+    const below = sec.querySelector(".below");
+    if (below) sec.style.setProperty("--hb", `${below.offsetHeight}px`);
+  }
+  addEventListener("resize", fit);
+  document.fonts.ready.then(fit);
+
+  // ── Slide in, lock the frame, then glitch: as they settle, then every
+  //    3 to 5 seconds. The second title answers the first a beat later. ──
+  let timer = 0;
+  function glitch() {
+    if (document.hidden) return;
+    active().querySelectorAll(".title").forEach((el, i) => setTimeout(() => {
+      el.classList.remove("is-glitch"); void el.offsetWidth; el.classList.add("is-glitch");
+    }, i * 150));
+  }
+  document.querySelectorAll(".title").forEach((el) => el.addEventListener("animationend", (e) => { if (e.animationName === "glitch") el.classList.remove("is-glitch"); }));
+  function loop() { glitch(); timer = setTimeout(loop, 3000 + Math.random() * 2000); }
+  function entrance() {
+    clearTimeout(timer);
+    if (reduce) return;
+    body.classList.remove("go"); void body.offsetWidth; body.classList.add("go");
+    timer = setTimeout(loop, 780);
+  }
+
+  // ── Nav: phone menu, needle, scrolled state ──
+  const bar = document.querySelector(".bar"), menu = document.querySelector(".menu-btn");
+  menu.addEventListener("click", () => { const o = bar.classList.toggle("is-open"); menu.setAttribute("aria-expanded", String(o)); });
+  document.querySelectorAll(".links a").forEach((a) => a.addEventListener("click", () => { bar.classList.remove("is-open"); menu.setAttribute("aria-expanded", "false"); }));
+  const ids = ["work", "about", "contact"], needle = document.querySelector(".needle");
+  let current = null, hovered = null;
+  function placeNeedle() {
+    document.querySelectorAll(".links a").forEach((a) => a.classList.toggle("is-on", a.getAttribute("href") === `#${current}`));
+    const t = hovered || current, a = t && document.querySelector(`.links a[href="#${t}"]`);
+    if (a && a.offsetWidth) { needle.style.opacity = 1; needle.style.width = "1px"; needle.style.transform = `translateX(${a.offsetLeft + 16}px) scaleX(${a.offsetWidth - 32})`; }
+    else needle.style.opacity = 0;
+  }
+  document.querySelectorAll(".links a").forEach((a) => {
+    a.addEventListener("pointerenter", () => { hovered = a.getAttribute("href").slice(1); placeNeedle(); });
+    a.addEventListener("pointerleave", () => { hovered = null; placeNeedle(); });
+  });
+  let raf = 0;
+  function onScroll() {
+    raf = 0;
+    document.querySelector(".nav").classList.toggle("is-scrolled", scrollY > 8);
+    let on = null;
+    for (const id of ids) if (document.getElementById(id).getBoundingClientRect().top < innerHeight * 0.45) on = id;
+    if (on !== current) { current = on; placeNeedle(); }
+  }
+  addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(onScroll); }, { passive: true });
+  addEventListener("resize", placeNeedle);
+
+  apply(false);
+  onScroll();
+})();
+</script>
+</body>
+</html>

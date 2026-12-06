@@ -13,6 +13,13 @@
       "port": 3000
     },
     {
+      "name": "design-lab",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "4410", "--bind", "127.0.0.1"],
+      "port": 4410,
+      "url": "http://127.0.0.1:4410"
+    },
+    {
       "name": "workers-built",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["wrangler", "dev", "-c", "site/wrangler.jsonc", "--port", "8787"],

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nav + hero lab, round 2: Matt Guidry</title>
+<style>
+/* ── Fonts: the same Fontsource files the site self-hosts ── */
+@font-face { font-family: "Unbounded"; font-weight: 800; font-display: swap; src: url(/site/node_modules/@fontsource/unbounded/files/unbounded-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 400; font-display: swap; src: url(/site/node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 500; font-display: swap; src: url(/site/node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 600; font-display: swap; src: url(/site/node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 600; font-style: italic; font-display: swap; src: url(/site/node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-600-italic.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url(/site/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2) format("woff2"); }
+
+/* ── Signal tokens, unchanged from site/app/globals.css ── */
+:root {
+  color-scheme: dark;
+  --bg: #050506;
+  --bg-raised: #0d0e12;
+  --ink: #e4ecff;
+  --ink-dim: #7d879e;
+  --signal: #ff4d1f;
+  --on-signal: #050506;
+  --ice: #9db8ff;
+  --line: #3b4661;
+  --line-control: #5e6b8c;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --pad: clamp(16px, 3.2vw, 40px);
+  --navh: 64px;
+  --display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.wrap { width: 100%; max-width: 1360px; margin: 0 auto; padding-inline: var(--pad); }
+
+.btn { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; font: 600 15px/1 var(--sans); transition: background 180ms, color 180ms, box-shadow 180ms; }
+.btn-primary { background: var(--signal); color: var(--on-signal); }
+.btn-primary:hover { box-shadow: 0 0 34px rgba(255, 77, 31, 0.5); }
+.btn-ghost { box-shadow: inset 0 0 0 1px var(--line-control); }
+.btn-ghost:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.play-ico { width: 12px; height: 12px; flex: none; }
+.phone-ico { width: 16px; height: 16px; flex: none; }
+
+/* Only the chosen nav is on the page. */
+[data-nav] { display: none !important; }
+body.n1 [data-nav="1"], body.n2 [data-nav="2"], body.n4 [data-nav="4"] { display: block !important; }
+body.n3 [data-nav="3"] { display: contents !important; }
+
+/* Shared nav parts: links with a sliding orange needle (Tuner). */
+.links { position: relative; display: flex; gap: 2px; }
+.links a { padding: 12px 16px; font: 500 15px/1 var(--sans); color: var(--ink-dim); transition: color 180ms; }
+.links a:hover, .links a.is-on { color: var(--ink); }
+.needle { position: absolute; bottom: 2px; left: 0; height: 2px; width: 0; background: var(--signal); box-shadow: 0 0 12px rgba(255, 77, 31, 0.8); opacity: 0; transition: transform 460ms var(--ease-out), width 460ms var(--ease-out), opacity 200ms; }
+.menu-btn { display: none; height: 40px; padding: 0 14px; font: 600 14px/1 var(--sans); box-shadow: inset 0 0 0 1px var(--line-control); }
+.bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; height: var(--barh, 64px); padding-inline: var(--pad); }
+.bar-right { display: flex; align-items: center; gap: 8px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 10px var(--signal); }
+@media (max-width: 760px) {
+  .links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; background: rgba(5, 5, 6, 0.97); padding: 8px var(--pad) 18px; box-shadow: inset 0 -1px 0 var(--line); }
+  .is-open .links { display: flex; }
+  .links a { padding: 14px 0; font-size: 20px; }
+  .needle { display: none; }
+  .menu-btn { display: inline-block; }
+  .hide-sm { display: none; }
+}
+
+/* ═══ NAV 1 — TUNER (as before) ═══
+   Transparent until you scroll, then a blurred black bar. */
+.nav1 { position: sticky; top: 0; z-index: 50; transition: background 300ms, box-shadow 300ms; }
+.nav1.is-scrolled { background: rgba(5, 5, 6, 0.84); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: inset 0 -1px 0 rgba(59, 70, 97, 0.7); }
+.nav1 .mark { display: inline-flex; align-items: center; gap: 12px; font: 800 15px/1 var(--display); letter-spacing: -0.01em; text-transform: uppercase; }
+.nav1 .call { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px; font: 600 14px/1 var(--sans); box-shadow: inset 0 0 0 1px var(--line-control); }
+.nav1 .call:hover { box-shadow: inset 0 0 0 1px var(--signal); }
+
+/* ═══ NAV 2 — TUNER, SOLID ═══
+   The same tuner, with weight: a raised bar that is always there, the
+   name in the display face the section headings use, an orange Call
+   button, and a thin orange line along the bottom edge that fills as
+   you read down the page. */
+.nav2 { position: sticky; top: 0; z-index: 50; background: var(--bg-raised); box-shadow: inset 0 -1px 0 var(--line); --barh: 72px; }
+.nav2 .mark { font: 800 16px/1 var(--display); letter-spacing: -0.01em; text-transform: uppercase; }
+.nav2 .links a { font-size: 16px; }
+.nav2 .call { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px; background: var(--signal); color: var(--on-signal); font: 600 15px/1 var(--sans); transition: box-shadow 180ms; }
+.nav2 .call:hover { box-shadow: 0 0 28px rgba(255, 77, 31, 0.55); }
+.progress { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--signal); box-shadow: 0 0 10px rgba(255, 77, 31, 0.8); transform-origin: left; transform: scaleX(var(--read, 0)); }
+
+/* ═══ NAV 3 — SIGNAL STRIP ═══
+   A thin orange strip over the bar says where Matt works and how to
+   reach him, like the ident across the top of a broadcast slate. It
+   scrolls away; the bar under it stays. The bar's button is the thing
+   people come for: starting a project. */
+.strip { display: flex; justify-content: space-between; align-items: center; gap: 16px; height: 34px; padding-inline: var(--pad); background: var(--signal); color: var(--on-signal); font: 600 13px/1 var(--sans); }
+.strip a { display: inline-flex; align-items: center; gap: 8px; }
+.strip a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.strip .phone-ico { width: 14px; height: 14px; }
+.nav3-bar { position: sticky; top: 0; z-index: 50; background: rgba(5, 5, 6, 0.9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: inset 0 -1px 0 var(--line); --barh: 68px; }
+.nav3-bar .mark { font: 800 16px/1 var(--display); letter-spacing: -0.01em; text-transform: uppercase; }
+.nav3-bar .start { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; font: 600 15px/1 var(--sans); box-shadow: inset 0 0 0 1px var(--signal); transition: background 180ms, color 180ms; }
+.nav3-bar .start:hover { background: var(--signal); color: var(--on-signal); }
+@media (max-width: 760px) { .strip .where { display: none; } .strip { justify-content: flex-end; } .nav3-bar .start { display: none; } }
+.mark { white-space: nowrap; }
+
+/* ═══ NAV 4 — BEZEL ═══
+   The bar becomes an object: a framed panel floating just inside the
+   screen edge, like the control strip under a monitor. An orange
+   tally light by the name (the light a camera shows when it's live),
+   and Call is the panel's orange end cap. */
+.nav4 { position: sticky; top: 12px; z-index: 50; margin: 12px var(--pad) 0; --barh: 60px; }
+.nav4 .bar { padding: 0 0 0 20px; background: rgba(13, 14, 18, 0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px var(--line-control), 0 16px 40px rgba(0, 0, 0, 0.5); }
+.nav4 .mark { display: inline-flex; align-items: center; gap: 12px; font: 800 15px/1 var(--display); letter-spacing: -0.01em; text-transform: uppercase; }
+.tally { width: 10px; height: 10px; background: var(--signal); box-shadow: 0 0 12px var(--signal); animation: tally 2.4s ease-in-out infinite; }
+@keyframes tally { 50% { opacity: 0.45; box-shadow: 0 0 4px var(--signal); } }
+.nav4 .bar-right { gap: 0; height: 100%; }
+.nav4 .call { display: inline-flex; align-items: center; gap: 10px; height: 100%; padding: 0 22px; background: var(--signal); color: var(--on-signal); font: 600 15px/1 var(--sans); }
+.nav4 .menu-btn { margin-right: 8px; }
+@media (max-width: 760px) { .nav4 { margin: 8px 8px 0; top: 8px; } .nav4 .bar { padding-left: 14px; } .nav4 .call { padding: 0 16px; } }
+
+/* ════════════════════ HERO — TITLE CARD ════════════════════
+   Name above, what he does below, both cut to the column's width; the
+   reel between them runs the full width of the screen at a cinema
+   ratio. Both lines slide in, twitch orange/blue (the section
+   headings' glitch) as they settle, and keep twitching every few
+   seconds. */
+/* Top padding leaves the frame's top corners clear of the nav. */
+.hd { position: relative; padding-block: calc(clamp(14px, 2vw, 26px) + clamp(14px, 2.2vw, 30px)) 48px; }
+.hd-line { display: block; margin: 0; font: italic 600 min(var(--fit, 18vw), 260px)/0.86 var(--sans); letter-spacing: -0.045em; white-space: nowrap; padding-right: 0.06em; }
+.hd-in { display: inline-block; }
+.hd-name { margin-bottom: clamp(14px, 2vw, 24px); }
+.hd-role { margin-top: clamp(14px, 2vw, 22px); }
+.hd-card { position: relative; display: block; width: 100%; height: min(44vw, max(280px, calc(100svh - var(--navh) - var(--h1, 200px) - var(--h2, 110px) - 150px))); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; background: #000; cursor: pointer; }
+.hd-card video { pointer-events: none; }
+.hd-play { position: absolute; right: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 9px; height: 34px; padding: 0 12px; background: rgba(5, 5, 6, 0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(228, 236, 255, 0.28); font: 500 13px/1 var(--sans); color: var(--ink); transition: background 180ms, color 180ms, box-shadow 180ms; }
+.hd-play .play-ico { width: 10px; height: 10px; }
+.hd-play span { font: 400 12px/1 var(--mono); color: var(--ink-dim); transition: color 180ms; }
+.hd-card:hover .hd-play, .hd-card:focus-visible .hd-play { background: var(--signal); color: var(--on-signal); box-shadow: none; }
+.hd-card:hover .hd-play span, .hd-card:focus-visible .hd-play span { color: var(--on-signal); }
+.hd-card:focus-visible { outline: 2px solid var(--ice); outline-offset: -2px; }
+.hd-foot { display: flex; justify-content: space-between; align-items: center; gap: 20px 40px; flex-wrap: wrap; margin-top: 28px; }
+.hd-foot p { margin: 0; max-width: 52ch; color: var(--ink-dim); font-size: 18px; }
+body.go .hd-in { animation: slide-in 800ms var(--ease-out) backwards; }
+body.go .hd-role .hd-in { animation-delay: 140ms; }
+.hd-line.is-glitch { animation: glitch 460ms steps(1); }
+@keyframes slide-in { from { transform: translateX(-6%); opacity: 0; } }
+@keyframes glitch {
+  0% { transform: translate(5px, -2px); text-shadow: -6px 0 rgba(255, 77, 31, 0.95), 6px 0 rgba(111, 155, 255, 0.95); }
+  20% { transform: translate(-5px, 2px); text-shadow: 6px 0 rgba(255, 77, 31, 0.95), -6px 0 rgba(111, 155, 255, 0.95); }
+  40% { transform: translate(2px, 1px); text-shadow: -3px 0 rgba(255, 77, 31, 0.9), 3px 0 rgba(111, 155, 255, 0.9); }
+  60% { transform: translate(-1px, 0); text-shadow: 2px 0 rgba(255, 77, 31, 0.8), -2px 0 rgba(111, 155, 255, 0.8); }
+  80% { transform: none; text-shadow: none; }
+}
+@media (max-width: 760px) { .hd-card { height: auto; aspect-ratio: 4 / 5; } }
+
+/* What he does is set in the signal orange, flat, no glow, so it
+   reads as colour rather than as a button. */
+body.acc-line .hd-role { color: var(--signal); }
+
+/* ── Camera framing ──
+   Four orange viewfinder corners frame the whole title card (name,
+   reel, what he does), set out in the margin so they never sit on
+   anything you read or press. On load they start wide and snap in, a
+   camera finding focus, just before the titles twitch. */
+.hd-shot { position: relative; }
+.hd-frame { position: absolute; inset: calc(-1 * clamp(14px, 2vw, 26px)) calc(-0.6 * var(--pad)); pointer-events: none; }
+.hd-frame i { position: absolute; width: clamp(22px, 3vw, 44px); height: clamp(22px, 3vw, 44px); border: 0 solid var(--signal); }
+.hd-frame i:nth-child(1) { top: 0; left: 0; border-width: 2px 0 0 2px; }
+.hd-frame i:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; }
+.hd-frame i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+.hd-frame i:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+body.go .hd-frame i { animation: frame-lock 560ms steps(4) backwards; }
+body.go .hd-frame i:nth-child(1) { --x: -14px; --y: -14px; }
+body.go .hd-frame i:nth-child(2) { --x: 14px; --y: -14px; }
+body.go .hd-frame i:nth-child(3) { --x: -14px; --y: 14px; }
+body.go .hd-frame i:nth-child(4) { --x: 14px; --y: 14px; }
+@keyframes frame-lock { from { transform: translate(var(--x), var(--y)); opacity: 0; } 30% { opacity: 1; } }
+main { position: relative; z-index: 0; }
+
+/* ── After the hero: a slice of the existing site ── */
+.stub { padding-block: 64px; border-top: 1px solid var(--line); }
+.stub h2 { margin: 0 0 6px; font: 800 clamp(28px, 4vw, 48px)/1 var(--display); letter-spacing: -0.02em; text-transform: uppercase; }
+.stub p { margin: 0 0 24px; color: var(--ink-dim); }
+.stub-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.stub-row img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; box-shadow: 0 0 0 1px var(--line); }
+@media (max-width: 760px) { .stub-row { grid-template-columns: 1fr; } }
+.stub-short { min-height: 50vh; }
+
+/* ── The lab switcher. Not part of any design. ── */
+.lab { position: fixed; right: 10px; top: 50%; transform: translateY(-50%); z-index: 100; display: flex; flex-direction: column; gap: 10px; padding: 8px; background: #1b1c22; border: 1px solid #3a3c46; border-radius: 10px; font: 500 13px/1 system-ui, sans-serif; color: #c8cbd6; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
+.lab b { font-weight: 600; color: #8d91a0; padding: 2px 8px 4px; }
+.lab-g { display: flex; flex-direction: column; gap: 3px; }
+.lab button { padding: 7px 10px; border-radius: 6px; color: #c8cbd6; text-align: left; }
+.lab button[aria-pressed="true"] { background: #e8eaf0; color: #111; }
+.lab button:hover:not([aria-pressed="true"]) { background: #2a2c35; }
+.lab.is-min .lab-g { display: none; }
+@media (max-width: 760px) { .lab { top: auto; bottom: 8px; left: 8px; right: 8px; transform: none; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 8px; } .lab-g { flex-direction: row; align-items: center; flex-wrap: wrap; } .lab button { padding: 6px 7px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body class="n1 acc-line">
+
+<!-- ═══ NAV 1 — Tuner ═══ -->
+<header class="nav1" data-nav="1">
+  <div class="bar">
+    <a class="mark" href="#top"><span class="tally" aria-hidden="true"></span>Matt Guidry</a>
+    <nav class="links" aria-label="Sections"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a><span class="needle" aria-hidden="true"></span></nav>
+    <div class="bar-right">
+      <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+      <a class="call" href="tel:+13375198025"><span class="dot" aria-hidden="true"></span>Call<span class="hide-sm"> 337-519-8025</span></a>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ NAV 2 — Tuner, solid ═══ -->
+<header class="nav2" data-nav="2">
+  <div class="bar">
+    <a class="mark" href="#top">Matt Guidry</a>
+    <nav class="links" aria-label="Sections"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a><span class="needle" aria-hidden="true"></span></nav>
+    <div class="bar-right">
+      <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+      <a class="call" href="tel:+13375198025"><svg class="phone-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Call<span class="hide-sm"> 337-519-8025</span></a>
+    </div>
+  </div>
+  <span class="progress" aria-hidden="true"></span>
+</header>
+
+<!-- ═══ NAV 3 — Signal strip ═══ -->
+<div class="nav3" data-nav="3">
+  <div class="strip">
+    <span class="where">Based in Louisiana, working with clients anywhere</span>
+    <a href="tel:+13375198025"><svg class="phone-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Call 337-519-8025</a>
+  </div>
+  <header class="nav3-bar">
+    <div class="bar">
+      <a class="mark" href="#top">Matt Guidry</a>
+      <nav class="links" aria-label="Sections"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a><span class="needle" aria-hidden="true"></span></nav>
+      <div class="bar-right">
+        <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+        <a class="start" href="#contact">Start a project</a>
+      </div>
+    </div>
+  </header>
+</div>
+
+<!-- ═══ NAV 4 — Bezel ═══ -->
+<header class="nav4" data-nav="4">
+  <div class="bar">
+    <a class="mark" href="#top"><span class="tally" aria-hidden="true"></span>Matt Guidry</a>
+    <nav class="links" aria-label="Sections"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a><span class="needle" aria-hidden="true"></span></nav>
+    <div class="bar-right">
+      <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+      <a class="call" href="tel:+13375198025"><svg class="phone-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Call<span class="hide-sm"> 337-519-8025</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hd" aria-labelledby="hd-name">
+    <div class="wrap">
+      <div class="hd-shot">
+      <span class="hd-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <h1 class="hd-line hd-name" id="hd-name" data-fit><span class="hd-in">Matt Guidry</span></h1>
+      <button class="hd-card" type="button" aria-label="Play the full showreel with sound, 0:59">
+        <video src="/site/public/work/reel-loop.mp4" poster="/site/public/work/reel-poster.jpg" muted loop playsinline autoplay aria-hidden="true"></video>
+        <span class="hd-play" aria-hidden="true"><svg class="play-ico" viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play reel <span>0:59</span></span>
+      </button>
+      <p class="hd-line hd-role" data-fit><span class="hd-in">Video &amp; Animation</span></p>
+      </div>
+      <div class="hd-foot">
+        <p>Logo animation, documentary and motion graphics for brands, organizations and local businesses.</p>
+        <div class="actions"><a class="btn btn-primary" href="#contact">Start a project</a><a class="btn btn-ghost" href="#work">See the work</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stub wrap" id="work">
+    <h2>Logo Animation</h2>
+    <p>Short stings that make a mark move the way the brand feels.</p>
+    <div class="stub-row">
+      <img src="/site/public/work/_r/logo-clearway-800.webp" alt="" />
+      <img src="/site/public/work/_r/logo-dei-800.webp" alt="" />
+      <img src="/site/public/work/_r/logo-josh-800.webp" alt="" />
+    </div>
+  </section>
+  <section class="stub stub-short wrap" id="about"><h2>Behind the edit</h2><p>The about section, as it is today.</p></section>
+  <section class="stub stub-short wrap" id="contact"><h2>Start a project</h2><p>The contact form, as it is today.</p></section>
+</main>
+
+<div class="lab" role="toolbar" aria-label="Design lab">
+  <div class="lab-g"><b>Nav</b>
+    <button type="button" data-set="nav" data-val="1">1 Tuner</button>
+    <button type="button" data-set="nav" data-val="2">2 Tuner, solid</button>
+    <button type="button" data-set="nav" data-val="3">3 Signal strip</button>
+    <button type="button" data-set="nav" data-val="4">4 Bezel</button>
+  </div>
+  <div class="lab-g"><b>Accent</b>
+    <button type="button" data-set="acc" data-val="none">None</button>
+    <button type="button" data-set="acc" data-val="line">Orange line</button>
+  </div>
+  <button type="button" data-lab-min title="Hide the switcher">–</button>
+</div>
+
+<script>
+(() => {
+  history.scrollRestoration = "manual";
+  window.scrollTo(0, 0);
+  const body = document.body;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const state = { nav: "1", acc: "line" };
+  const m = location.hash.match(/^#n([1-4])-(none|line)$/);
+  if (m) { state.nav = m[1]; state.acc = m[2]; }
+
+  const hd = document.querySelector(".hd");
+  const lines = [...hd.querySelectorAll("[data-fit]")];
+  const card = hd.querySelector(".hd-card");
+
+  function apply(fromClick) {
+    const navChanged = !body.classList.contains(`n${state.nav}`);
+    body.className = `n${state.nav} acc-${state.acc}`;
+    history.replaceState(null, "", `#n${state.nav}-${state.acc}`);
+    document.querySelectorAll("[data-set]").forEach((b) => b.setAttribute("aria-pressed", String(state[b.dataset.set] === b.dataset.val)));
+    // Everything above the title: the bar, plus nav 3's strip and nav 4's gap.
+    const bar = document.querySelector(`[data-nav="${state.nav}"] .bar`);
+    const extra = state.nav === "3" ? 34 : state.nav === "4" ? 12 : 0;
+    body.style.setProperty("--navh", `${bar.offsetHeight + extra}px`);
+    if (fromClick) window.scrollTo({ top: 0, behavior: "instant" });
+    requestAnimationFrame(() => { fit(); onScroll(); placeNeedles(); });
+    if (navChanged || !fromClick) entrance();
+  }
+  document.querySelectorAll("[data-set]").forEach((b) => b.addEventListener("click", () => { state[b.dataset.set] = b.dataset.val; apply(true); }));
+  document.querySelector("[data-lab-min]").addEventListener("click", (e) => { const lab = e.currentTarget.parentElement; lab.classList.toggle("is-min"); e.currentTarget.textContent = lab.classList.contains("is-min") ? "Lab" : "–"; });
+  card.addEventListener("click", () => alert("Opens the full showreel with sound (the site's existing lightbox)."));
+
+  // ── Both title lines run exactly the column's width ──
+  function fit() {
+    lines.forEach((el, i) => {
+      el.style.setProperty("--fit", "100px");
+      const avail = el.clientWidth;
+      el.style.width = "max-content";
+      const w = el.offsetWidth;
+      el.style.width = "";
+      const px = Math.min(260, (100 * avail) / w);
+      el.style.setProperty("--fit", `${px.toFixed(2)}px`);
+      hd.style.setProperty(`--h${i + 1}`, `${(px * 0.86).toFixed(1)}px`);
+    });
+  }
+  addEventListener("resize", () => { fit(); placeNeedles(); });
+  document.fonts.ready.then(fit);
+
+  // ── Slide in, then glitch: as they settle, then every 3 to 5 seconds ──
+  // The name twitches first and "Video & Animation" answers a beat
+  // later, so the two read as one signal hiccup.
+  let timer = 0;
+  function glitch() {
+    if (document.hidden) return;
+    lines.forEach((el, i) => setTimeout(() => {
+      el.classList.remove("is-glitch");
+      void el.offsetWidth;
+      el.classList.add("is-glitch");
+    }, i * 150));
+  }
+  lines.forEach((el) => el.addEventListener("animationend", (e) => { if (e.animationName === "glitch") el.classList.remove("is-glitch"); }));
+  function loop() { glitch(); timer = setTimeout(loop, 3000 + Math.random() * 2000); }
+  function entrance() {
+    clearTimeout(timer);
+    if (reduce) return;
+    body.classList.remove("go"); void body.offsetWidth; body.classList.add("go");
+    // The slide-in lasts 800ms; the first twitch lands as it settles.
+    timer = setTimeout(loop, 780);
+  }
+
+  // ── Menus on phones ──
+  document.querySelectorAll(".menu-btn").forEach((b) => b.addEventListener("click", () => {
+    const bar = b.closest(".bar"); const o = bar.classList.toggle("is-open"); b.setAttribute("aria-expanded", String(o));
+  }));
+  document.querySelectorAll(".links a").forEach((a) => a.addEventListener("click", () => document.querySelectorAll(".bar").forEach((n) => n.classList.remove("is-open"))));
+
+  // ── Section on screen, needle, scroll state, reading progress ──
+  const ids = ["work", "about", "contact"];
+  let current = null, hovered = null;
+  function placeNeedles() {
+    document.querySelectorAll(".links").forEach((links) => {
+      links.querySelectorAll("a").forEach((a) => a.classList.toggle("is-on", a.getAttribute("href") === `#${current}`));
+      const target = hovered || current;
+      const needle = links.querySelector(".needle");
+      const a = target && links.querySelector(`a[href="#${target}"]`);
+      if (a && a.offsetWidth) { needle.style.opacity = 1; needle.style.width = `${a.offsetWidth - 32}px`; needle.style.transform = `translateX(${a.offsetLeft + 16}px)`; }
+      else needle.style.opacity = 0;
+    });
+  }
+  document.querySelectorAll(".links a").forEach((a) => {
+    a.addEventListener("pointerenter", () => { hovered = a.getAttribute("href").slice(1); placeNeedles(); });
+    a.addEventListener("pointerleave", () => { hovered = null; placeNeedles(); });
+  });
+  let raf = 0;
+  function onScroll() {
+    raf = 0;
+    document.querySelector(".nav1").classList.toggle("is-scrolled", scrollY > 8);
+    const max = document.documentElement.scrollHeight - innerHeight;
+    document.querySelector(".progress").style.setProperty("--read", max > 0 ? (scrollY / max).toFixed(4) : 0);
+    let on = null;
+    for (const id of ids) if (document.getElementById(id).getBoundingClientRect().top < innerHeight * 0.45) on = id;
+    if (on !== current) { current = on; placeNeedles(); }
+  }
+  addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(onScroll); }, { passive: true });
+
+  apply(false);
+})();
+</script>
+</body>
+</html>
