@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 /*
- * Signal's three faces, self-hosted via Fontsource so font-src stays
+ * Signal's two families (Unbounded, JetBrains Mono), self-hosted via Fontsource so font-src stays
  * 'self' in scripts/csp.mjs. Only the weights the design uses.
  * Swap these AND the --font-* stacks in app/globals.css together;
  * scripts/fonts.mjs preloads Unbounded 800 (the hero name).
  */
 import "@fontsource/unbounded/latin-500.css";
 import "@fontsource/unbounded/latin-800.css";
-import "@fontsource/instrument-sans/latin-400.css";
-import "@fontsource/instrument-sans/latin-600.css";
 import "@fontsource/jetbrains-mono/latin-400.css";
 import "@fontsource/jetbrains-mono/latin-700.css";
 import "./globals.css";
