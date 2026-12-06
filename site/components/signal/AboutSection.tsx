@@ -1,4 +1,5 @@
 import { about } from "@/content/about";
+import { workSrcSet } from "@/lib/img";
 
 /**
  * About: the headshot with name and title underneath on the left,
@@ -11,7 +12,12 @@ export function AboutSection() {
       <figure className="sg-about-fig">
         <span className="sg-about-shot sg-scan">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={about.headshot} alt={about.headshotAlt || about.name} width={960} height={1200} loading="lazy" decoding="async" />
+          <img
+            src={about.headshot}
+            srcSet={workSrcSet(about.headshot)}
+            // Full width up to 360px on phones and tablets; 40% of the row after.
+            sizes="(max-width: 820px) 360px, 40vw"
+            alt={about.headshotAlt || about.name} width={960} height={1200} loading="lazy" decoding="async" />
         </span>
         <figcaption>
           <span className="sg-about-name">{about.name}</span>

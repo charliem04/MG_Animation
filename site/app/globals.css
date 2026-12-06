@@ -570,11 +570,16 @@ html {
   z-index: 4;
   pointer-events: none;
   background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, calc(0.06 * var(--fx))), transparent);
+  /* Moved with transform, not top, so the compositor runs it and the
+     main thread never lays the page out again for it. translateY's %
+     is of the bar's own height (18% of the screen): 140% of the screen
+     (top -20% to 120%) is 140 / 18 ≈ 778% of the bar. */
+  will-change: transform;
   animation: sg-roll 7s linear infinite;
 }
 @keyframes sg-roll {
   to {
-    top: 120%;
+    transform: translateY(778%);
   }
 }
 .sg-osd {

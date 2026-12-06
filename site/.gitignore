@@ -4,3 +4,5 @@ out
 .env*.local
 *.tsbuildinfo
 next-env.d.ts
+# WebP copies scripts/images.mjs rebuilds from public/work/ every build
+public/work/_r/
