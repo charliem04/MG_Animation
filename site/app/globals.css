@@ -291,6 +291,14 @@ html {
   color: var(--ink-hex);
   text-decoration: none;
 }
+/* Desktop: the bar spans the same width as the hero, so the wordmark
+   and the Call button line up with the hero's edges. */
+@media (min-width: 761px) {
+  .sg-nav {
+    max-width: 1440px;
+    padding-inline: var(--space-6);
+  }
+}
 /* The tally light: steady, the way a camera shows it is rolling. */
 .sg-nav-tally {
   width: 10px;
@@ -584,14 +592,18 @@ html {
    One rhythm round the reel: the bezel's outer edge lines up with the
    text column, and sits --lb-gap from the copy below and --lb-gap +
    --lb-lift from the name above (the lift lets the name stand clear).
-   ReelHero.tsx writes --fit (the name's size), --h1 and --h2 (the two
-   titles' heights) so the reel can take the screen's leftover height. */
+   ReelHero.tsx writes --fit (the name's size) and --h1 / --hb (the
+   name's and the copy row's heights). On desktop the whole spread,
+   name to buttons, fits the first screen: the hero runs wider than the
+   page's column and the reel takes only the height that is left. */
 .sg-lb {
   --lb-navh: 64px;
   --lb-bz: 15px;
   --lb-gap: 32px;
   --lb-lift: 28px;
-  padding-block: 52px 40px;
+  --lb-pt: 52px;
+  --lb-pb: 40px;
+  padding-block: var(--lb-pt) var(--lb-pb);
 }
 .sg-lb-shot {
   position: relative;
@@ -615,7 +627,7 @@ html {
   display: inline-block;
 }
 .sg-lb-name {
-  font-size: min(var(--fit, 14vw), 22vh);
+  font-size: min(var(--fit, 14vw), 20vh);
 }
 .sg-lb-role {
   font-size: min(11vh, 6.4vw, 104px);
@@ -764,6 +776,15 @@ html {
 /* Full screen: the role sits right of the copy, and the reel takes the
    screen's height down to the role line, up to a 1.78 : 1 frame. */
 @media (min-width: 761px) {
+  .sg-lb {
+    max-width: 1440px;
+    /* Room for the framing corners, which sit 24px outside the spread. */
+    padding-inline: var(--space-6);
+    --lb-gap: 24px;
+    --lb-lift: 16px;
+    --lb-pt: 32px;
+    --lb-pb: 32px;
+  }
   .sg-lb-below {
     grid-template-columns: minmax(0, 1fr) minmax(0, auto);
     align-items: start;
@@ -772,9 +793,9 @@ html {
   .sg-lb-reel {
     aspect-ratio: auto;
     height: clamp(
-      280px,
-      calc(100svh - var(--lb-navh) - var(--h1, 150px) - var(--h2, 80px) - 2 * (var(--lb-bz) + var(--lb-gap)) - var(--lb-lift) - 84px),
-      calc((min(100vw, 75rem) - 2 * var(--space-4)) / 1.78)
+      220px,
+      calc(100svh - var(--lb-navh) - var(--lb-pt) - var(--lb-pb) - var(--h1, 150px) - var(--hb, 130px) - 2 * (var(--lb-bz) + var(--lb-gap)) - var(--lb-lift)),
+      calc((min(100vw, 1440px) - 2 * var(--space-6)) / 1.78)
     );
   }
 }

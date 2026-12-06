@@ -53,8 +53,8 @@ export function ReelHero() {
   }, []);
 
   // Fit: the name runs exactly the column's width (CSS caps it by the
-  // screen's height). Both titles' heights go to CSS so the reel can
-  // take what is left of the screen.
+  // screen's height). The name's and the copy row's heights go to CSS
+  // so the reel takes only what is left of the first screen.
   useEffect(() => {
     const section = sectionRef.current;
     const name = nameRef.current;
@@ -73,6 +73,8 @@ export function ReelHero() {
       if (w && avail) name.style.setProperty("--fit", `${((100 * avail) / w).toFixed(2)}px`);
       section.style.setProperty("--h1", `${name.getBoundingClientRect().height.toFixed(1)}px`);
       section.style.setProperty("--h2", `${role.getBoundingClientRect().height.toFixed(1)}px`);
+      const below = section.querySelector<HTMLElement>(".sg-lb-below");
+      if (below) section.style.setProperty("--hb", `${below.offsetHeight}px`);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(fit);
