@@ -27,8 +27,10 @@
   color-scheme: dark;
 
   /* 1 ── Signal tokens */
-  --bg: #050506;
-  --bg-raised: #0d0e12;
+  /* A soft charcoal, not pure black: easier on the eyes over a long
+     look, and the reel still reads as the darkest, deepest thing. */
+  --bg: #111216;
+  --bg-raised: #1a1b21;
   --ink-hex: #e4ecff;
   --ink-dim: #7d879e;
   --signal: #ff4d1f;
@@ -89,10 +91,10 @@
   --ink-invert: 228 236 255;
   --ink-invert-soft: 200 210 232;
 
-  --surface: 5 5 6;
-  --surface-alt: 13 14 18;
-  --surface-deep: 5 5 6;
-  --surface-deep-alt: 13 14 18;
+  --surface: 17 18 22;
+  --surface-alt: 26 27 33;
+  --surface-deep: 17 18 22;
+  --surface-deep-alt: 26 27 33;
 
   --danger: 255 138 128;
   --danger-soft: 40 12 12;
@@ -111,9 +113,9 @@
   --lb-scanline: rgba(0, 0, 0, 0.24);
   --lb-crt-edge: rgba(0, 0, 0, 0.52);
   --lb-crt-roll: rgba(255, 255, 255, 0.05);
-  --lb-chip: rgba(5, 5, 6, 0.58);
+  --lb-chip: rgba(17, 18, 22, 0.58);
   --lb-chip-edge: rgba(228, 236, 255, 0.28);
-  --nav-scrim: rgba(5, 5, 6, 0.84);
+  --nav-scrim: rgba(17, 18, 22, 0.84);
 }
 
 html {
@@ -900,7 +902,7 @@ html {
   position: relative;
   aspect-ratio: 16 / 9;
   max-width: 100%;
-  background: #000;
+  background: var(--bg);
   overflow: hidden;
   border-radius: var(--radius-none);
   box-shadow: var(--frame-reel);
@@ -999,7 +1001,7 @@ html {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: #000;
+  background: var(--bg);
   border-radius: var(--radius-none);
   box-shadow: 0 0 0 1px var(--line-hex);
 }
@@ -1100,7 +1102,7 @@ html {
   padding: var(--lb-pad);
   padding-left: max(var(--lb-pad), env(safe-area-inset-left, 0px));
   padding-right: max(var(--lb-pad), env(safe-area-inset-right, 0px));
-  background: rgba(5, 5, 6, 0.96);
+  background: rgba(17, 18, 22, 0.96);
 }
 .sg-lightbox-frame {
   width: min(1100px, 100%, (100vh - 2 * var(--lb-pad) - var(--lb-bar)) * 16 / 9);
@@ -1192,7 +1194,7 @@ html {
   display: block;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  background: #000;
+  background: var(--bg);
   /* The same orange frame and glow as the showreel screen. */
   box-shadow: var(--frame-reel);
 }
@@ -1315,7 +1317,7 @@ html {
   padding: 0;
   font: inherit;
   color: var(--ink-hex);
-  background: rgba(5, 5, 6, 0.86);
+  background: rgba(17, 18, 22, 0.86);
   border: 1px solid var(--line-control);
   cursor: pointer;
   transition: border-color var(--duration-fast), color var(--duration-fast), box-shadow var(--duration-mid) var(--ease-out);
