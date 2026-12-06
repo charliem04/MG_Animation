@@ -1,12 +1,16 @@
 "use client";
 
 /**
- * Two things that follow the scroll, both in the nav bar:
+ * The things that follow the scroll, all in the nav bar:
  *
  *  · the thin orange progress bar along the bar's bottom edge, which
  *    fills left to right as you move down the page;
  *  · which section link is lit. The link for the section you're in
- *    gets aria-current="location" (styled in globals.css).
+ *    gets aria-current="location" (styled in globals.css);
+ *  · the needle, a short orange line that slides under the link you
+ *    point at and settles back on the lit one (desktop only);
+ *  · data-scrolled on the header once the page has moved, which turns
+ *    the clear bar over the hero into a solid one.
  *
  * Both are read on scroll, once per frame at most, and written straight
  * to the DOM so the nav never re-renders. Lenis (SmoothScroll) moves
@@ -21,6 +25,7 @@ import { useEffect, useRef } from "react";
 
 export function NavScrollState() {
   const bar = useRef<HTMLSpanElement>(null);
+  const needle = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.sg-nav-links a[href^="/#"]'));
@@ -30,12 +35,43 @@ export function NavScrollState() {
 
     let frame = 0;
     let current: HTMLAnchorElement | null = null;
+    let hovered: HTMLAnchorElement | null = null;
+    const header = bar.current?.closest<HTMLElement>(".sg-navbar") ?? null;
+
+    // Measured against the header, so it follows the links wherever
+    // the bar lays them out. Hidden when no link is on show.
+    const placeNeedle = () => {
+      const n = needle.current;
+      const a = hovered ?? current;
+      if (!n || !header) return;
+      if (!a || !a.offsetWidth) {
+        n.style.opacity = "0";
+        return;
+      }
+      const h = header.getBoundingClientRect();
+      const r = a.getBoundingClientRect();
+      n.style.opacity = "1";
+      n.style.transform = `translateX(${(r.left - h.left).toFixed(1)}px) scaleX(${r.width.toFixed(1)})`;
+    };
+    const enter = (e: Event) => {
+      hovered = e.currentTarget as HTMLAnchorElement;
+      placeNeedle();
+    };
+    const leave = () => {
+      hovered = null;
+      placeNeedle();
+    };
+    links.forEach((a) => {
+      a.addEventListener("pointerenter", enter);
+      a.addEventListener("pointerleave", leave);
+    });
 
     const update = () => {
       frame = 0;
       const doc = document.documentElement;
       const max = doc.scrollHeight - window.innerHeight;
       const y = window.scrollY;
+      header?.toggleAttribute("data-scrolled", y > 8);
       if (bar.current) {
         const p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
         bar.current.style.transform = `scaleX(${p})`;
@@ -52,6 +88,7 @@ export function NavScrollState() {
         next?.setAttribute("aria-current", "location");
         current = next;
       }
+      placeNeedle();
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -68,9 +105,18 @@ export function NavScrollState() {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       ro.disconnect();
+      links.forEach((a) => {
+        a.removeEventListener("pointerenter", enter);
+        a.removeEventListener("pointerleave", leave);
+      });
       current?.removeAttribute("aria-current");
     };
   }, []);
 
-  return <span ref={bar} className="sg-progress" aria-hidden="true" />;
+  return (
+    <>
+      <span ref={needle} className="sg-needle" aria-hidden="true" />
+      <span ref={bar} className="sg-progress" aria-hidden="true" />
+    </>
+  );
 }

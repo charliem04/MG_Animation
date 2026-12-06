@@ -99,7 +99,7 @@ export function VideoLightbox({
       easing: "linear",
     });
     grow.finished.then(() => screen.classList.remove("sg-scan")).catch(() => {});
-    dialog.animate([{ backgroundColor: "rgba(5,5,6,0)" }, { backgroundColor: "rgba(5,5,6,0.96)" }], {
+    dialog.animate([{ backgroundColor: "rgba(17,18,22,0)" }, { backgroundColor: "rgba(17,18,22,0.96)" }], {
       duration: OPEN_MS * 0.6,
       easing: "ease-out",
     });
@@ -131,7 +131,7 @@ export function VideoLightbox({
       ],
       { duration: CLOSE_MS, easing: "cubic-bezier(0.7, 0, 0.84, 0)", fill: "forwards" }
     );
-    dialog.animate([{ backgroundColor: "rgba(5,5,6,0.96)" }, { backgroundColor: "rgba(5,5,6,0)" }], {
+    dialog.animate([{ backgroundColor: "rgba(17,18,22,0.96)" }, { backgroundColor: "rgba(17,18,22,0)" }], {
       duration: CLOSE_MS,
       fill: "forwards",
     });

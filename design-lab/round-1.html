@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nav + hero lab: Matt Guidry</title>
+<style>
+/* ── Fonts: the same Fontsource files the site self-hosts ── */
+@font-face { font-family: "Unbounded"; font-weight: 300; font-display: swap; src: url(/site/node_modules/@fontsource/unbounded/files/unbounded-latin-300-normal.woff2) format("woff2"); }
+@font-face { font-family: "Unbounded"; font-weight: 800; font-display: swap; src: url(/site/node_modules/@fontsource/unbounded/files/unbounded-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Unbounded"; font-weight: 900; font-display: swap; src: url(/site/node_modules/@fontsource/unbounded/files/unbounded-latin-900-normal.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 400; font-display: swap; src: url(/site/node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 500; font-display: swap; src: url(/site/node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 600; font-display: swap; src: url(/site/node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 700; font-display: swap; src: url(/site/node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 600; font-style: italic; font-display: swap; src: url(/site/node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-600-italic.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url(/site/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2) format("woff2"); }
+
+/* ── Signal tokens, unchanged from site/app/globals.css ── */
+:root {
+  color-scheme: dark;
+  --bg: #050506;
+  --ink: #e4ecff;
+  --ink-dim: #7d879e;
+  --signal: #ff4d1f;
+  --on-signal: #050506;
+  --ice: #9db8ff;
+  --line: #3b4661;
+  --line-control: #5e6b8c;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --wipe-ease: cubic-bezier(0.65, 0, 0.25, 1);
+  --pad: clamp(16px, 3.2vw, 40px);
+  --navh: 64px;
+  --navb: 0px;
+  --display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.wrap { width: 100%; max-width: 1360px; margin: 0 auto; padding-inline: var(--pad); }
+
+/* Shared buttons. Sentence case, the body face: they read as words to
+   press, not as labels. Orange only on the one that starts a project. */
+.btn { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; font: 600 15px/1 var(--sans); letter-spacing: 0.005em; transition: background 180ms, color 180ms, box-shadow 180ms; }
+.btn-primary { background: var(--signal); color: var(--on-signal); }
+.btn-primary:hover { box-shadow: 0 0 34px rgba(255, 77, 31, 0.5); }
+.btn-ghost { box-shadow: inset 0 0 0 1px var(--line-control); }
+.btn-ghost:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.play-ico { width: 12px; height: 12px; flex: none; }
+
+/* Only the chosen nav and hero are on the page. */
+[data-nav], [data-hero] { display: none !important; }
+body.n1 [data-nav="1"], body.n2 [data-nav="2"], body.n3 [data-nav="3"] { display: flex !important; }
+body.ha [data-hero="a"], body.hb [data-hero="b"], body.hc [data-hero="c"], body.hd [data-hero="d"] { display: block !important; }
+
+/* ════════════════════ NAV 1 — TUNER ════════════════════
+   A quiet bar that sits on the black until you scroll. One orange
+   mark slides to whichever link you point at, and settles on the
+   section you're reading: a tuning needle finding the station. */
+.nav1 { position: sticky; top: 0; z-index: 50; height: var(--navh); align-items: center; justify-content: space-between; gap: 24px; padding-inline: var(--pad); transition: background 300ms, box-shadow 300ms; }
+.nav1.is-scrolled { background: rgba(5, 5, 6, 0.84); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: inset 0 -1px 0 rgba(59, 70, 97, 0.7); }
+.nav1-mark { font: 600 17px/1 var(--sans); letter-spacing: -0.01em; }
+.nav1-links { position: relative; display: flex; gap: 2px; }
+.nav1-links a { padding: 12px 16px; font: 500 15px/1 var(--sans); color: var(--ink-dim); transition: color 180ms; }
+.nav1-links a:hover, .nav1-links a.is-on { color: var(--ink); }
+.nav1-needle { position: absolute; bottom: 2px; left: 0; height: 2px; width: 0; background: var(--signal); box-shadow: 0 0 12px rgba(255, 77, 31, 0.8); transition: transform 460ms var(--ease-out), width 460ms var(--ease-out), opacity 200ms; opacity: 0; }
+.nav1-call { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px; font: 600 14px/1 var(--sans); box-shadow: inset 0 0 0 1px var(--line-control); transition: box-shadow 180ms; }
+.nav1-call:hover { box-shadow: inset 0 0 0 1px var(--signal); }
+.nav1-call .dot, .nav2-call .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 10px var(--signal); }
+.nav1-menu { display: none; font: 600 14px/1 var(--sans); height: 40px; padding: 0 14px; box-shadow: inset 0 0 0 1px var(--line-control); }
+@media (max-width: 720px) {
+  .nav1 { --navh: 58px; }
+  .nav1-links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; background: rgba(5, 5, 6, 0.96); padding: 8px var(--pad) 16px; box-shadow: inset 0 -1px 0 var(--line); }
+  .nav1.is-open .nav1-links { display: flex; }
+  .nav1-links a { padding: 14px 0; font-size: 20px; }
+  .nav1-needle { display: none; }
+  .nav1-menu { display: inline-block; }
+  .nav1-call .num { display: none; }
+  .nav1 > div { display: flex; gap: 8px; }
+}
+
+/* ════════════════════ NAV 2 — VIEWFINDER ════════════════════
+   No bar. Four camera-viewfinder corners frame the screen, and the
+   nav lives in them: who it is, how to call, where to go, and the
+   reel. The page scrolls under the frame like footage under a
+   camera's display. Light parts use difference blending so they
+   read over black and over bright footage alike. */
+.nav2 { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+.nav2-c { position: absolute; display: flex; pointer-events: auto; }
+.nav2-c::before { content: ""; position: absolute; width: 22px; height: 22px; border: 0 solid #fff; mix-blend-mode: difference; pointer-events: none; }
+.nav2-tl { top: 18px; left: 18px; padding: 14px 0 0 16px; }
+.nav2-tl::before { top: 0; left: 0; border-width: 2px 0 0 2px; }
+.nav2-tr { top: 18px; right: 18px; padding: 10px 12px 0 0; }
+.nav2-tr::before { top: 0; right: 0; border-width: 2px 2px 0 0; }
+.nav2-bl { bottom: 18px; left: 18px; padding: 0 0 14px 16px; }
+.nav2-bl::before { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+.nav2-br { bottom: 18px; right: 18px; padding: 0 16px 14px 0; }
+.nav2-br::before { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+.nav2-mark { font: 600 17px/1 var(--sans); color: #fff; mix-blend-mode: difference; }
+.nav2-call { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px; background: var(--signal); color: var(--on-signal); font: 600 14px/1 var(--sans); }
+.nav2-call .dot { background: var(--on-signal); box-shadow: none; }
+.nav2-links { display: grid; gap: 6px; }
+.nav2-links a { display: flex; align-items: center; gap: 10px; font: 500 15px/1.1 var(--sans); color: #fff; mix-blend-mode: difference; opacity: 0.62; transition: opacity 180ms; }
+.nav2-links a::before { content: ""; width: 6px; height: 6px; background: currentColor; opacity: 0; transition: opacity 180ms; }
+.nav2-links a:hover, .nav2-links a.is-on { opacity: 1; }
+.nav2-links a.is-on::before { opacity: 1; }
+.nav2-reel { display: inline-flex; align-items: center; gap: 10px; font: 500 15px/1 var(--sans); color: #fff; mix-blend-mode: difference; }
+.nav2-reel span { font-family: var(--mono); font-size: 13px; opacity: 0.6; }
+body.n2 main { padding-top: 76px; }
+body.n2 { --navh: 76px; --navb: 64px; }
+body.n2 .hb, body.n2 .hc, body.n2 .hd { padding-bottom: calc(40px + var(--navb)); }
+@media (max-width: 720px) {
+  .nav2-tl { top: 12px; left: 12px; } .nav2-tr { top: 12px; right: 12px; }
+  .nav2-bl { bottom: 12px; left: 12px; } .nav2-br { bottom: 12px; right: 12px; }
+  .nav2-links { display: none; }
+  .nav2-bl.is-open .nav2-links { display: grid; margin-bottom: 14px; }
+  .nav2-bl { flex-direction: column-reverse; }
+  .nav2-menu { display: inline-block !important; font: 500 15px/1 var(--sans); color: #fff; mix-blend-mode: difference; }
+  .nav2-call .num { display: none; }
+  body.n2 main { padding-top: 70px; }
+}
+.nav2-menu { display: none; }
+
+/* ════════════════════ NAV 3 — EDGE RAIL ════════════════════
+   The nav leaves the top of the page entirely and becomes a rail
+   down the left edge, like the side of a monitor: the name reads up
+   the edge, the sections stack, Call sits at the bottom. The whole
+   width of the screen goes to the hero. A short orange tick rides
+   the rail to the section you're on. */
+.nav3 { position: fixed; top: 0; bottom: 0; left: 0; width: 76px; z-index: 50; flex-direction: column; align-items: center; justify-content: space-between; padding: 22px 0; background: var(--bg); box-shadow: inset -1px 0 0 rgba(59, 70, 97, 0.7); }
+.nav3-mark { writing-mode: vertical-rl; transform: rotate(180deg); font: 800 15px/1 var(--display); letter-spacing: 0.01em; white-space: nowrap; }
+.nav3-links { position: relative; display: flex; flex-direction: column; gap: 4px; }
+.nav3-links a { writing-mode: vertical-rl; transform: rotate(180deg); padding: 14px 10px; font: 500 14px/1 var(--sans); color: var(--ink-dim); transition: color 180ms; }
+.nav3-links a:hover, .nav3-links a.is-on { color: var(--ink); }
+.nav3-tick { position: absolute; right: -27px; top: 0; width: 3px; height: 0; background: var(--signal); box-shadow: 0 0 12px rgba(255, 77, 31, 0.8); transition: transform 460ms var(--ease-out), height 460ms var(--ease-out); }
+.nav3-call { display: grid; place-items: center; width: 46px; height: 46px; background: var(--signal); color: var(--on-signal); }
+.nav3-call svg { width: 20px; height: 20px; }
+body.n3 main { margin-left: 76px; }
+body.n3 { --navh: 0px; }
+@media (max-width: 720px) {
+  .nav3 { bottom: auto; right: 0; width: auto; height: 58px; flex-direction: row; padding: 0 var(--pad); box-shadow: inset 0 -1px 0 rgba(59, 70, 97, 0.7); }
+  .nav3-mark, .nav3-links a { writing-mode: horizontal-tb; transform: none; }
+  .nav3-mark { font-size: 14px; }
+  .nav3-links { flex-direction: row; gap: 0; }
+  .nav3-links a { padding: 10px 8px; font-size: 14px; }
+  .nav3-tick { display: none; }
+  .nav3-call { width: 40px; height: 40px; }
+  body.n3 main { margin-left: 0; padding-top: 58px; }
+  body.n3 { --navh: 58px; }
+}
+
+/* ════════════════════ HERO A — KNOCKOUT ════════════════════
+   The name is cut out of black and the reel plays inside the
+   letters. Scroll, and the black falls away: the footage spills out
+   of the name and becomes the video card. One move, the whole idea:
+   the work is literally what the name is made of. */
+.ha-track { height: 190vh; }
+.ha-stage { position: sticky; top: var(--navh); height: calc(100svh - var(--navh)); display: flex; flex-direction: column; gap: 20px; padding-block: 8px calc(24px + var(--navb)); }
+.ha-card { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #000; container-type: size; box-shadow: 0 0 0 calc(var(--p, 0) * 2px) var(--signal), 0 0 calc(var(--p, 0) * 70px) rgba(255, 77, 31, calc(var(--p, 0) * 0.3)); }
+.ha-mask { position: absolute; inset: -2px; margin: 0; display: flex; flex-direction: column; justify-content: center; padding-inline: 3cqw; background: #000; color: #fff; mix-blend-mode: multiply; opacity: calc(1 - var(--p, 0)); transform: scale(calc(1 + var(--p, 0) * 0.35)); }
+.ha-mask span { display: block; font: 900 min(17.5cqw, 42cqh)/0.86 var(--display); letter-spacing: -0.045em; white-space: nowrap; }
+.ha-mask span:last-child { align-self: flex-end; }
+.ha-play { position: absolute; right: 20px; bottom: 20px; opacity: var(--p, 0); pointer-events: none; }
+.ha-card.is-open .ha-play { pointer-events: auto; }
+.ha-play.btn { background: rgba(5, 5, 6, 0.72); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(228, 236, 255, 0.35); }
+.ha-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; }
+.ha-foot p { margin: 0; max-width: 46ch; color: var(--ink-dim); }
+.ha-foot p strong { display: block; color: var(--ink); font-weight: 600; font-size: 19px; }
+/* Power on: the letters open from a line, like the rest of the site. */
+body.go .ha-mask span { animation: ha-on 900ms var(--ease-out) backwards; }
+body.go .ha-mask span:last-child { animation-delay: 120ms; }
+@keyframes ha-on { from { transform: scaleY(0.02); filter: brightness(3); } }
+@media (max-width: 720px) {
+  .ha-track { height: 160vh; }
+  .ha-stage { gap: 16px; }
+  .ha-mask span { font-size: min(24cqw, 32cqh); }
+  .ha-mask span:last-child { align-self: flex-start; }
+}
+
+/* ════════════════════ HERO B — LOWER THIRD ════════════════════
+   The reel is the whole hero, clean: no readouts on it. The name
+   arrives the way a name arrives on broadcast, as a lower third,
+   wiping in behind the same orange scan line every section below
+   uses. Type goes plain and confident: the body face, heavy, set
+   tight, one colour. */
+.hb { padding-block: 8px 40px; }
+.hb-card { position: relative; width: 100%; height: min(56.25vw, calc(100svh - var(--navh) - var(--navb) - 150px)); min-height: 420px; overflow: hidden; background: #000; box-shadow: 0 0 0 2px var(--signal), 0 0 70px rgba(255, 77, 31, 0.22); }
+.hb-l3 { position: absolute; left: clamp(16px, 4%, 56px); bottom: clamp(16px, 7%, 64px); display: grid; justify-items: start; }
+.hb-bar { position: relative; overflow: hidden; }
+.hb-name { padding: 0.06em 0.28em 0.1em; background: var(--bg); font: 700 clamp(46px, 8vw, 124px)/1 var(--sans); letter-spacing: -0.035em; }
+.hb-role { padding: 0.45em 0.8em; background: var(--ink); color: var(--bg); font: 600 clamp(15px, 1.6vw, 21px)/1 var(--sans); letter-spacing: -0.005em; }
+body.go .hb-bar { animation: wipe 820ms var(--wipe-ease) backwards; }
+body.go .hb-role { animation-delay: 380ms; }
+body.go .hb-name { animation-delay: 200ms; }
+body.go .hb-bar::after { content: ""; position: absolute; top: 0; bottom: 0; width: 3px; left: 0; background: #fff2ec; box-shadow: 0 0 18px 4px rgba(255, 77, 31, 0.85); animation: wipe-edge 820ms var(--wipe-ease) forwards; animation-delay: inherit; }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes wipe-edge { 0% { left: 0; opacity: 1; } 85% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+.hb-play { position: absolute; right: clamp(16px, 3%, 40px); bottom: clamp(16px, 7%, 64px); background: rgba(5, 5, 6, 0.72); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(228, 236, 255, 0.35); }
+.hb-play span { font: 400 13px/1 var(--mono); color: var(--ink-dim); }
+.hb-foot { display: flex; justify-content: space-between; align-items: center; gap: 20px 40px; flex-wrap: wrap; margin-top: 28px; }
+.hb-foot p { margin: 0; max-width: 52ch; color: var(--ink-dim); font-size: 18px; }
+@media (max-width: 720px) {
+  .hb-card { height: auto; aspect-ratio: 4 / 5; min-height: 0; }
+  .hb-name { font-size: 13vw; }
+  .hb-play { top: 16px; bottom: auto; }
+}
+
+/* ════════════════════ HERO C — LIGHT SPLIT ════════════════════
+   Same display face as the section headings, but at its lightest
+   weight and much bigger: the name stops shouting and starts to look
+   engineered. All one colour. It arrives with the same RGB glitch
+   the section headings do, and the screen beside it powers on from
+   a single line. Pointing at the name glitches it again. */
+.hc { padding-block: clamp(20px, 4vw, 48px) 48px; }
+.hc-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(24px, 4vw, 64px); align-items: end; }
+.hc-name { margin: 0 0 clamp(20px, 3vw, 36px); font: 300 clamp(60px, 10.4vw, 172px)/0.9 var(--display); letter-spacing: -0.05em; }
+.hc-name span { display: block; }
+.hc-role { margin: 0 0 8px; font: 600 clamp(18px, 1.7vw, 22px)/1.3 var(--sans); }
+.hc-intro { margin: 0 0 28px; max-width: 40ch; color: var(--ink-dim); }
+.hc-card { position: relative; aspect-ratio: 4 / 5; max-height: calc(100svh - var(--navh) - var(--navb) - 60px); width: 100%; justify-self: end; overflow: hidden; background: #000; box-shadow: 0 0 0 2px var(--signal), 0 0 70px rgba(255, 77, 31, 0.25); }
+.hc-card .btn { position: absolute; left: 16px; bottom: 16px; background: rgba(5, 5, 6, 0.72); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(228, 236, 255, 0.35); }
+.hc-card .btn span { font: 400 13px/1 var(--mono); color: var(--ink-dim); }
+body.go .hc-name { animation: glitch 460ms steps(1) 520ms backwards; }
+.hc-name.is-glitch { animation: glitch 460ms steps(1); }
+body.go .hc-card { animation: power 760ms var(--ease-out) backwards; }
+@keyframes power { 0% { transform: scale(1, 0.004); filter: brightness(4); } 45% { transform: scale(1, 0.004); filter: brightness(4); } 100% { transform: none; filter: none; } }
+@keyframes glitch {
+  0% { transform: translate(5px, -2px); text-shadow: -6px 0 rgba(255, 77, 31, 0.95), 6px 0 rgba(111, 155, 255, 0.95); }
+  20% { transform: translate(-5px, 2px); text-shadow: 6px 0 rgba(255, 77, 31, 0.95), -6px 0 rgba(111, 155, 255, 0.95); }
+  40% { transform: translate(2px, 1px); text-shadow: -3px 0 rgba(255, 77, 31, 0.9), 3px 0 rgba(111, 155, 255, 0.9); }
+  60% { transform: translate(-1px, 0); text-shadow: 2px 0 rgba(255, 77, 31, 0.8), -2px 0 rgba(111, 155, 255, 0.8); }
+  80% { transform: none; text-shadow: none; }
+}
+@media (max-width: 820px) {
+  .hc-grid { grid-template-columns: 1fr; }
+  .hc-card { aspect-ratio: 1 / 1; max-height: none; order: 2; }
+  .hc-name { font-size: 19vw; }
+}
+
+/* ════════════════════ HERO D — TITLE CARD ════════════════════
+   Two full-width lines bookend the reel: the name above it, what he
+   does below it, both cut to exactly the width of the column so they
+   read as one title card. Every so often the name does the same
+   orange/blue twitch the section headings do as they wipe in, so the
+   top of the page stays alive without anything else moving. The reel
+   itself is clean; the whole screen is the button that opens the
+   full showreel, and a small chip in the corner says so. */
+.hd { padding-block: clamp(12px, 2.4vw, 28px) 44px; }
+.hd-line { display: block; margin: 0; font: italic 600 min(var(--fit, 18vw), 260px)/0.86 var(--sans); letter-spacing: -0.045em; white-space: nowrap; padding-right: 0.06em; }
+.hd-name { margin-bottom: clamp(14px, 2vw, 24px); }
+.hd-role { margin-top: clamp(14px, 2vw, 22px); }
+.hd-card { position: relative; display: block; width: 100%; height: min(44vw, calc(100svh - var(--navh) - var(--navb) - var(--h1, 200px) - var(--h2, 110px) - 104px)); min-height: 260px; overflow: hidden; background: #000; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+.hd-card video { pointer-events: none; }
+.hd-play { position: absolute; right: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 9px; height: 34px; padding: 0 12px; background: rgba(5, 5, 6, 0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(228, 236, 255, 0.28); font: 500 13px/1 var(--sans); color: var(--ink); transition: background 180ms, color 180ms, box-shadow 180ms; }
+.hd-play .play-ico { width: 10px; height: 10px; }
+.hd-play span { font: 400 12px/1 var(--mono); color: var(--ink-dim); transition: color 180ms; }
+.hd-card:hover .hd-play, .hd-card:focus-visible .hd-play { background: var(--signal); color: var(--on-signal); box-shadow: none; }
+.hd-card:hover .hd-play span, .hd-card:focus-visible .hd-play span { color: var(--on-signal); }
+.hd-card:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+.hd-foot { display: flex; justify-content: space-between; align-items: center; gap: 20px 40px; flex-wrap: wrap; margin-top: 28px; }
+.hd-foot p { margin: 0; max-width: 52ch; color: var(--ink-dim); font-size: 18px; }
+body.go .hd-name { animation: slide-in 900ms var(--ease-out) backwards; }
+body.go .hd-role { animation: slide-in 900ms var(--ease-out) 160ms backwards; }
+body.hd .hd-name.is-glitch { animation: glitch 460ms steps(1); }
+@keyframes slide-in { from { transform: translateX(-6%); opacity: 0; } }
+@media (max-width: 720px) {
+  .hd-card { height: auto; aspect-ratio: 4 / 5; }
+}
+
+/* ── After the hero: a slice of the existing site, for context ── */
+.stub { padding-block: 64px; border-top: 1px solid var(--line); }
+.stub h2 { margin: 0 0 6px; font: 800 clamp(28px, 4vw, 48px)/1 var(--display); letter-spacing: -0.02em; text-transform: uppercase; }
+.stub p { margin: 0 0 24px; color: var(--ink-dim); }
+.stub-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.stub-row img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; box-shadow: 0 0 0 1px var(--line); }
+@media (max-width: 720px) { .stub-row { grid-template-columns: 1fr; } }
+.stub-short { min-height: 50vh; }
+
+/* ── The lab switcher. Not part of any design. ── */
+.lab { position: fixed; right: 10px; top: 50%; transform: translateY(-50%); z-index: 100; display: flex; flex-direction: column; gap: 12px; align-items: stretch; padding: 8px 10px; background: #1b1c22; border: 1px solid #3a3c46; border-radius: 10px; font: 500 13px/1 system-ui, sans-serif; color: #c8cbd6; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
+.lab b { font-weight: 600; color: #8d91a0; }
+.lab-g { display: flex; flex-direction: column; gap: 3px; align-items: stretch; } .lab-g button { text-align: left; } .lab b { padding: 2px 10px 4px; }
+.lab button { padding: 7px 10px; border-radius: 6px; color: #c8cbd6; }
+.lab button[aria-pressed="true"] { background: #e8eaf0; color: #111; }
+.lab button:hover:not([aria-pressed="true"]) { background: #2a2c35; }
+.lab.is-min .lab-g { display: none; }
+@media (max-width: 720px) { .lab { top: auto; bottom: 8px; right: 8px; left: 8px; transform: none; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 10px; } .lab-g { flex-direction: row; align-items: center; } .lab button { padding: 6px 7px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body class="n1 ha">
+
+<!-- ═══ NAV 1 — Tuner ═══ -->
+<header class="nav1" data-nav="1">
+  <a class="nav1-mark" href="#top">Matt Guidry</a>
+  <nav class="nav1-links" aria-label="Sections">
+    <a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a>
+    <span class="nav1-needle" aria-hidden="true"></span>
+  </nav>
+  <div>
+    <button class="nav1-menu" type="button" aria-expanded="false">Menu</button>
+    <a class="nav1-call" href="tel:+13375198025"><span class="dot" aria-hidden="true"></span><span>Call<span class="num"> 337-519-8025</span></span></a>
+  </div>
+</header>
+
+<!-- ═══ NAV 2 — Viewfinder ═══ -->
+<header class="nav2" data-nav="2">
+  <div class="nav2-c nav2-tl"><a class="nav2-mark" href="#top">Matt Guidry</a></div>
+  <div class="nav2-c nav2-tr"><a class="nav2-call" href="tel:+13375198025"><span class="dot" aria-hidden="true"></span><span>Call<span class="num"> 337-519-8025</span></span></a></div>
+  <div class="nav2-c nav2-bl">
+    <button class="nav2-menu" type="button" aria-expanded="false">Menu</button>
+    <nav class="nav2-links" aria-label="Sections"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  </div>
+  <div class="nav2-c nav2-br"><button class="nav2-reel" type="button" data-reel><svg class="play-ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Watch the reel <span>0:59</span></button></div>
+</header>
+
+<!-- ═══ NAV 3 — Edge rail ═══ -->
+<header class="nav3" data-nav="3">
+  <a class="nav3-mark" href="#top">Matt Guidry</a>
+  <nav class="nav3-links" aria-label="Sections">
+    <a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a>
+    <span class="nav3-tick" aria-hidden="true"></span>
+  </nav>
+  <a class="nav3-call" href="tel:+13375198025" aria-label="Call 337-519-8025">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+  </a>
+</header>
+
+<main id="top">
+
+  <!-- ═══ HERO A — Knockout ═══ -->
+  <section class="ha" data-hero="a" aria-label="Matt Guidry, video and animation">
+    <div class="ha-track">
+      <div class="ha-stage wrap">
+        <div class="ha-card">
+          <video src="/site/public/work/reel-loop.mp4" poster="/site/public/work/reel-poster.jpg" muted loop playsinline aria-hidden="true"></video>
+          <h1 class="ha-mask"><span>Matt</span><span>Guidry</span></h1>
+          <button class="btn ha-play" type="button" data-reel><svg class="play-ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Watch the reel</button>
+        </div>
+        <div class="ha-foot">
+          <p><strong>Video &amp; Animation</strong>Logo animation, documentary and motion graphics for brands, organizations and local businesses.</p>
+          <div class="actions"><a class="btn btn-primary" href="#contact">Start a project</a><a class="btn btn-ghost" href="#work">See the work</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ HERO B — Lower third ═══ -->
+  <section class="hb wrap" data-hero="b" aria-labelledby="hb-name">
+    <div class="hb-card">
+      <video src="/site/public/work/reel-loop.mp4" poster="/site/public/work/reel-poster.jpg" muted loop playsinline aria-hidden="true"></video>
+      <h1 class="hb-l3" id="hb-name"><span class="hb-bar hb-name">Matt Guidry</span><span class="hb-bar hb-role">Video &amp; Animation</span></h1>
+      <button class="btn hb-play" type="button" data-reel><svg class="play-ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Watch the reel <span>0:59</span></button>
+    </div>
+    <div class="hb-foot">
+      <p>Logo animation, documentary and motion graphics for brands, organizations and local businesses.</p>
+      <div class="actions"><a class="btn btn-primary" href="#contact">Start a project</a><a class="btn btn-ghost" href="#work">See the work</a></div>
+    </div>
+  </section>
+
+  <!-- ═══ HERO C — Light split ═══ -->
+  <section class="hc wrap" data-hero="c" aria-labelledby="hc-name">
+    <div class="hc-grid">
+      <div>
+        <h1 class="hc-name" id="hc-name"><span>Matt</span><span>Guidry</span></h1>
+        <p class="hc-role">Video &amp; Animation</p>
+        <p class="hc-intro">Logo animation, documentary and motion graphics for brands, organizations and local businesses.</p>
+        <div class="actions"><a class="btn btn-primary" href="#contact">Start a project</a><a class="btn btn-ghost" href="#work">See the work</a></div>
+      </div>
+      <div class="hc-card">
+        <video src="/site/public/work/reel-loop.mp4" poster="/site/public/work/reel-poster.jpg" muted loop playsinline aria-hidden="true"></video>
+        <button class="btn" type="button" data-reel><svg class="play-ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Watch the reel <span>0:59</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ HERO D — Title card ═══ -->
+  <section class="hd wrap" data-hero="d" aria-labelledby="hd-name">
+    <h1 class="hd-line hd-name" id="hd-name" data-fit>Matt Guidry</h1>
+    <button class="hd-card" type="button" data-reel aria-label="Play the full showreel with sound, 0:59">
+      <video src="/site/public/work/reel-loop.mp4" poster="/site/public/work/reel-poster.jpg" muted loop playsinline aria-hidden="true"></video>
+      <span class="hd-play" aria-hidden="true"><svg class="play-ico" viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play reel <span>0:59</span></span>
+    </button>
+    <p class="hd-line hd-role" data-fit>Video &amp; Animation</p>
+    <div class="hd-foot">
+      <p>Logo animation, documentary and motion graphics for brands, organizations and local businesses.</p>
+      <div class="actions"><a class="btn btn-primary" href="#contact">Start a project</a><a class="btn btn-ghost" href="#work">See the work</a></div>
+    </div>
+  </section>
+
+  <!-- ═══ The existing site continues ═══ -->
+  <section class="stub wrap" id="work">
+    <h2>Logo Animation</h2>
+    <p>Short stings that make a mark move the way the brand feels.</p>
+    <div class="stub-row">
+      <img src="/site/public/work/_r/logo-clearway-800.webp" alt="" />
+      <img src="/site/public/work/_r/logo-dei-800.webp" alt="" />
+      <img src="/site/public/work/_r/logo-josh-800.webp" alt="" />
+    </div>
+  </section>
+  <section class="stub stub-short wrap" id="about"><h2>Behind the edit</h2><p>The about section, as it is today.</p></section>
+  <section class="stub stub-short wrap" id="contact"><h2>Start a project</h2><p>The contact form, as it is today.</p></section>
+</main>
+
+<div class="lab" role="toolbar" aria-label="Design lab">
+  <div class="lab-g"><b>Nav</b>
+    <button type="button" data-set-nav="1">1 Tuner</button>
+    <button type="button" data-set-nav="2">2 Viewfinder</button>
+    <button type="button" data-set-nav="3">3 Edge rail</button>
+  </div>
+  <div class="lab-g"><b>Hero</b>
+    <button type="button" data-set-hero="a">A Knockout</button>
+    <button type="button" data-set-hero="b">B Lower third</button>
+    <button type="button" data-set-hero="c">C Light split</button>
+    <button type="button" data-set-hero="d">D Title card</button>
+  </div>
+  <button type="button" data-lab-min title="Hide the switcher">–</button>
+</div>
+
+<script>
+(() => {
+  const body = document.body;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  history.scrollRestoration = "manual";
+  window.scrollTo(0, 0);
+  const state = { nav: "1", hero: "a" };
+  const m = location.hash.match(/^#n([123])-h([abcd])$/);
+  if (m) { state.nav = m[1]; state.hero = m[2]; }
+
+  function apply(replay) {
+    body.className = `n${state.nav} h${state.hero}`;
+    history.replaceState(null, "", `#n${state.nav}-h${state.hero}`);
+    document.querySelectorAll("[data-set-nav]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setNav === state.nav)));
+    document.querySelectorAll("[data-set-hero]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setHero === state.hero)));
+    // Only the visible hero's loop plays.
+    document.querySelectorAll("[data-hero]").forEach((s) => {
+      const v = s.querySelector("video");
+      if (s.dataset.hero === state.hero) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause();
+    });
+    if (replay) { window.scrollTo({ top: 0, behavior: "instant" }); }
+    // Replay the entrance.
+    if (!reduce) { void body.offsetWidth; body.classList.add("go"); }
+    requestAnimationFrame(() => { onScroll(); placeMarkers(); });
+  }
+  document.querySelectorAll("[data-set-nav]").forEach((b) => b.addEventListener("click", () => { state.nav = b.dataset.setNav; apply(true); }));
+  document.querySelectorAll("[data-set-hero]").forEach((b) => b.addEventListener("click", () => { state.hero = b.dataset.setHero; apply(true); }));
+  document.querySelector("[data-lab-min]").addEventListener("click", (e) => { const lab = e.currentTarget.parentElement; lab.classList.toggle("is-min"); e.currentTarget.textContent = lab.classList.contains("is-min") ? "Lab" : "–"; });
+  document.querySelectorAll("[data-reel]").forEach((b) => b.addEventListener("click", () => alert("Opens the full showreel with sound (the site's existing lightbox).")));
+
+  // Phone menus.
+  const n1 = document.querySelector(".nav1"), n1m = document.querySelector(".nav1-menu");
+  n1m.addEventListener("click", () => { const o = n1.classList.toggle("is-open"); n1m.setAttribute("aria-expanded", String(o)); });
+  const n2 = document.querySelector(".nav2-bl"), n2m = document.querySelector(".nav2-menu");
+  n2m.addEventListener("click", () => { const o = n2.classList.toggle("is-open"); n2m.setAttribute("aria-expanded", String(o)); });
+  document.querySelectorAll(".nav1-links a, .nav2-links a").forEach((a) => a.addEventListener("click", () => { n1.classList.remove("is-open"); n2.classList.remove("is-open"); }));
+
+  // ── Which section is on screen (all three navs light it) ──
+  const ids = ["work", "about", "contact"];
+  let current = null, hovered = null;
+  function sectionOnScreen() {
+    let on = null;
+    for (const id of ids) { const r = document.getElementById(id).getBoundingClientRect(); if (r.top < innerHeight * 0.45) on = id; }
+    return on;
+  }
+  function placeMarkers() {
+    const target = hovered || current;
+    for (const sel of [".nav1-links", ".nav2-links", ".nav3-links"]) {
+      document.querySelectorAll(`${sel} a`).forEach((a) => a.classList.toggle("is-on", a.getAttribute("href") === `#${current}`));
+    }
+    // Nav 1 needle: slides under the link you point at, else the section you're in.
+    const needle = document.querySelector(".nav1-needle");
+    const a1 = target && document.querySelector(`.nav1-links a[href="#${target}"]`);
+    if (a1 && a1.offsetWidth) { needle.style.opacity = 1; needle.style.width = `${a1.offsetWidth - 32}px`; needle.style.transform = `translateX(${a1.offsetLeft + 16}px)`; }
+    else needle.style.opacity = 0;
+    // Nav 3 tick: rides the rail edge.
+    const tick = document.querySelector(".nav3-tick");
+    const a3 = target && document.querySelector(`.nav3-links a[href="#${target}"]`);
+    if (a3 && a3.offsetHeight) { tick.style.height = `${a3.offsetHeight}px`; tick.style.transform = `translateY(${a3.offsetTop}px)`; }
+    else tick.style.height = "0px";
+  }
+  document.querySelectorAll(".nav1-links a, .nav3-links a").forEach((a) => {
+    a.addEventListener("pointerenter", () => { hovered = a.getAttribute("href").slice(1); placeMarkers(); });
+    a.addEventListener("pointerleave", () => { hovered = null; placeMarkers(); });
+  });
+
+  // ── Hero A: scroll lets the footage out of the letters ──
+  const haTrack = document.querySelector(".ha-track"), haCard = document.querySelector(".ha-card");
+  function heroA() {
+    if (state.hero !== "a") return;
+    const r = haTrack.getBoundingClientRect();
+    const span = haTrack.offsetHeight - (innerHeight - parseFloat(getComputedStyle(body).getPropertyValue("--navh") || 0));
+    let p = reduce ? 0 : Math.min(1, Math.max(0, -r.top / (span * 0.85)));
+    p = p * p * (3 - 2 * p); // ease in and out
+    haCard.style.setProperty("--p", p.toFixed(4));
+    haCard.classList.toggle("is-open", p > 0.6);
+  }
+
+  let raf = 0;
+  function onScroll() {
+    raf = 0;
+    document.querySelector(".nav1").classList.toggle("is-scrolled", scrollY > 8);
+    const on = sectionOnScreen();
+    if (on !== current) { current = on; placeMarkers(); }
+    heroA();
+  }
+  addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(onScroll); }, { passive: true });
+  addEventListener("resize", () => { onScroll(); placeMarkers(); });
+
+  // ── Hero C: point at the name to glitch it again ──
+  const hcName = document.querySelector(".hc-name");
+  hcName.addEventListener("pointerenter", () => { if (reduce) return; hcName.classList.remove("is-glitch"); body.classList.remove("go"); void hcName.offsetWidth; hcName.classList.add("is-glitch"); });
+  hcName.addEventListener("animationend", () => hcName.classList.remove("is-glitch"));
+
+  // ── Hero D: both lines run exactly the width of the column ──
+  const hdSec = document.querySelector(".hd");
+  const hdLines = [...hdSec.querySelectorAll("[data-fit]")];
+  function fitName() {
+    if (state.hero !== "d") return;
+    hdLines.forEach((el, i) => {
+      el.style.setProperty("--fit", "100px");
+      const avail = el.clientWidth;
+      el.style.width = "max-content";
+      const w = el.offsetWidth;
+      el.style.width = "";
+      const px = Math.min(260, (100 * avail) / w);
+      el.style.setProperty("--fit", `${px.toFixed(2)}px`);
+      // The reel takes what height is left between the two lines.
+      hdSec.style.setProperty(`--h${i + 1}`, `${(px * 0.86).toFixed(1)}px`);
+    });
+  }
+  addEventListener("resize", fitName);
+  document.fonts.ready.then(fitName);
+  document.querySelectorAll("[data-set-hero]").forEach((b) => b.addEventListener("click", () => requestAnimationFrame(fitName)));
+
+  // ── Hero D: the name twitches now and then ──
+  // Once just after it lands, then every 7 to 12 seconds, and never
+  // while the tab is hidden or under reduced motion.
+  const hdName = hdSec.querySelector(".hd-name");
+  function twitch() {
+    if (!reduce && state.hero === "d" && !document.hidden) {
+      // The entrance has played; drop it so it can't restart when the
+      // glitch class comes off again.
+      body.classList.remove("go");
+      hdName.classList.remove("is-glitch");
+      void hdName.offsetWidth;
+      hdName.classList.add("is-glitch");
+    }
+    setTimeout(twitch, 7000 + Math.random() * 5000);
+  }
+  hdName.addEventListener("animationend", (e) => { if (e.animationName === "glitch") hdName.classList.remove("is-glitch"); });
+  setTimeout(twitch, 1300);
+
+  apply(false);
+})();
+</script>
+</body>
+</html>

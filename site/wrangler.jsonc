@@ -4,6 +4,7 @@
 //   Root directory   site
 //   Build command    npm run build
 //   Deploy command   npx wrangler deploy
+//   Preview command  npx wrangler preview (pull requests; needs "previews")
 //   Build variables  NEXT_PUBLIC_WEB3FORMS_KEY, NODE_VERSION=20
 //
 // The build writes a static site to ./out; this serves it as-is,
@@ -19,5 +20,9 @@
     "html_handling": "auto-trailing-slash",
     // Unknown paths get the Signal 404 page with a real 404 status
     "not_found_handling": "404-page"
-  }
+  },
+  // Pull-request builds run `npx wrangler preview`, which refuses to
+  // start without this block. Empty is enough: the preview takes the
+  // assets and settings above.
+  "previews": {}
 }

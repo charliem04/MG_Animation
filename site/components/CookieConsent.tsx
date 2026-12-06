@@ -44,13 +44,13 @@ export function CookieConsent() {
       <div className="mt-4 flex gap-3">
         <button
           onClick={() => choose("accepted")}
-          className="btn-press rounded bg-ink px-4 py-2 text-sm font-semibold text-surface hover:bg-ink-soft active:bg-ink-soft"
+          className="btn-press rounded bg-ink px-4 py-2 font-display text-sm font-medium text-surface hover:bg-ink-soft active:bg-ink-soft"
         >
           Accept
         </button>
         <button
           onClick={() => choose("declined")}
-          className="btn-press rounded border border-line px-4 py-2 text-sm font-semibold text-ink hover:border-ink-faint active:bg-surface-alt"
+          className="btn-press rounded border border-line px-4 py-2 font-display text-sm font-medium text-ink hover:border-ink-faint active:bg-surface-alt"
         >
           Decline
         </button>
