@@ -9,7 +9,7 @@ export function Ticker() {
   const words = [...ticker, ...ticker, ...ticker, ...ticker];
   return (
     <div className="sg-ticker" aria-hidden="true">
-      <div className="sg-ticker-track">
+      <div className="sg-ticker-track sg-ab">
         {words.flatMap((w, i) => [
           <span key={`w${i}`}>{w}</span>,
           <span key={`s${i}`} className="sg-sep">

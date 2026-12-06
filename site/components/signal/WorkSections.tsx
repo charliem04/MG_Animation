@@ -100,7 +100,7 @@ export function WorkSections() {
       {categories.map((cat) => (
         <div key={cat.id} data-wipe aria-labelledby={`cat-${cat.id}`} role="region">
           <div className="sg-cat">
-            <h2 id={`cat-${cat.id}`}>{cat.title}</h2>
+            <h2 id={`cat-${cat.id}`} className="sg-ab">{cat.title}</h2>
             <p>{cat.blurb}</p>
           </div>
           {cat.projects.length > perView ? (
