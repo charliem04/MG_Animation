@@ -133,6 +133,7 @@ export const INTEGRATIONS = {
     // the OG tags.
     "https://mattjyguidry.tv", // client.siteUrl
     "https://vimeo.com", // share links in content/work.ts, parsed, never fetched
+    "https://digitalhaptics.dev", // footer credit link, never fetched
     // Framework strings baked into React/Next dev warnings.
     "https://nextjs.org",
     "https://react.dev",

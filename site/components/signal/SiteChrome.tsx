@@ -72,7 +72,13 @@ export function SiteFooter() {
     <footer className="section">
       <div className="sg-foot sg-label">
         <span>
-          © {year} {client.legalName}
+          © {year} {client.legalName} ·{" "}
+          <span style={{ whiteSpace: "nowrap" }}>
+            Website by{" "}
+            <a href="https://digitalhaptics.dev/" target="_blank" rel="noopener">
+              Digital Haptics
+            </a>
+          </span>
         </span>
         <span>{client.copy.utilityBar}</span>
         <span style={{ display: "flex", gap: "var(--space-4)" }}>
