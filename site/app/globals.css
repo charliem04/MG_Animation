@@ -303,14 +303,21 @@ html {
     padding-inline: var(--space-6);
   }
 }
-/* The tally light: steady, the way a camera shows it is rolling. */
-.sg-nav-tally {
-  width: 10px;
-  height: 10px;
-  background: var(--signal);
+/* The MG monogram, in signal orange, ahead of the name. It leans in
+   a few degrees and brightens when you point at it. */
+.sg-nav-logo {
+  display: block;
+  height: 22px;
+  width: auto;
+  flex: none;
+  color: var(--signal);
+  transition: transform var(--duration-fast) var(--ease-out), filter var(--duration-fast) var(--ease-out);
 }
-/* The logo, once client.logoPath is set. Sized to the bar's height. */
-.sg-nav-logo { display: block; height: 28px; width: auto; }
+.sg-nav-mark:hover .sg-nav-logo,
+.sg-nav-mark:focus-visible .sg-nav-logo {
+  transform: translateY(-1px) scale(1.06);
+  filter: drop-shadow(0 0 calc(var(--fx) * 10px) rgba(255, 77, 31, 0.55));
+}
 .sg-nav-links {
   display: flex;
   gap: var(--space-5);
@@ -1753,6 +1760,25 @@ textarea.sg-input {
 }
 
 /* ── footer ── */
+/* The extruded mark signs every page off above the small print, and
+   links home. */
+.sg-foot-mark {
+  display: block;
+  width: clamp(72px, 9vw, 112px);
+  margin-block: clamp(40px, 6vw, 72px) var(--space-5);
+  --mark-face: var(--ink-hex);
+  --mark-depth: var(--signal);
+  transition: transform var(--duration-mid) var(--ease-out);
+}
+.sg-foot-mark svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sg-foot-mark:hover,
+.sg-foot-mark:focus-visible {
+  transform: translateY(-4px);
+}
 .sg-foot {
   border-top: 1px solid var(--line-hex);
   padding-block: 20px;

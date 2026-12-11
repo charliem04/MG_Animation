@@ -7,11 +7,12 @@
  *  hero (hero.json), the showreel and video cards (work.json), the About
  *  section (about.json) and the terms of service (terms.json).
  *
- *  Two things are switched off until Matt supplies them. The README's
- *  "Waiting on Matt" section has the steps for each:
- *    · logoPath: empty, so the nav shows his name as the wordmark.
- *    · socials: only Vimeo is set, and no social links appear on the
- *      page; the URLs are listed for search engines only.
+ *  One thing is switched off until Matt supplies it (README, "Waiting
+ *  on Matt"): socials. Only Vimeo is set, and no social links appear
+ *  on the page; the URLs are listed for search engines only.
+ *
+ *  The logo is code, not config: components/signal/BrandMark.tsx draws
+ *  it inline; public/brand/mg-*.svg are the same shapes as files.
  * ════════════════════════════════════════════════════════════════════
  */
 
@@ -20,13 +21,6 @@ export const client = {
   businessName: "Matt Guidry",
   /** Printed in the footer copyright and the terms. Swap for the LLC name if he trades under one. */
   legalName: "Matt Guidry",
-  /**
-   * The nav logo. Empty = his name as a text wordmark (what the site
-   * shows now). Set to e.g. "/brand/logo.svg" once the file is in
-   * public/brand/, and the nav draws it instead (SiteNav, in
-   * components/signal/SiteChrome.tsx).
-   */
-  logoPath: "",
   /** schema.org type for the structured data in components/JsonLd.tsx. */
   schemaType: "ProfessionalService",
 

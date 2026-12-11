@@ -3,11 +3,11 @@ import { client } from "@/client.config";
 import { auxRoutes, nav } from "@/lib/routes";
 import { NavMenuButton } from "./NavMenuButton";
 import { NavScrollState } from "./NavScrollState";
+import { BrandMark } from "./BrandMark";
 
 /**
- * Top bar ("Tuner"): the name as the wordmark with a steady orange
- * tally light, the light a camera shows when it is rolling (or the
- * logo, once client.logoPath is set), the in-page anchors and a Call
+ * Top bar ("Tuner"): the MG monogram in signal orange beside the name
+ * as the wordmark, the in-page anchors and a Call
  * button that dials Matt's phone. Clear over the hero, a blurred bar
  * once you scroll.
  *
@@ -24,17 +24,8 @@ export function SiteNav() {
     <header className="sg-navbar">
       <div className="section sg-nav">
         <Link href="/" className="sg-nav-mark">
-          {/* No logo yet: logoPath is empty in client.config.ts, so the
-              name is the wordmark. Setting it swaps in the image. */}
-          {client.logoPath ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className="sg-nav-logo" src={client.logoPath} alt={client.businessName} />
-          ) : (
-            <>
-              <span className="sg-nav-tally" aria-hidden="true" />
-              {client.businessName}
-            </>
-          )}
+          <BrandMark className="sg-nav-logo" />
+          <span className="sg-nav-name">{client.businessName}</span>
         </Link>
         <div className="sg-nav-right">
           <nav id="site-menu" className="sg-nav-menu" aria-label="Sections">
@@ -70,6 +61,9 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
   return (
     <footer className="section">
+      <Link href="/" className="sg-foot-mark" aria-label={`${client.businessName}, home`}>
+        <BrandMark variant="extruded" />
+      </Link>
       <div className="sg-foot sg-label">
         <span>
           © {year} {client.legalName} ·{" "}

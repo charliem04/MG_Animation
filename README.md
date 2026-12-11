@@ -32,14 +32,24 @@ Each CMS file has a checker next to it (`hero.ts`, `work.ts`,
 show, the build stops with a plain-English message and the last good
 version stays live.
 
+## Logo
+
+Matt's MG monogram (supplied Dec 2026 as an Illustrator PDF) is drawn
+inline by `site/components/signal/BrandMark.tsx`: flat in the nav,
+extruded (white face, orange block) in the footer and on the 404 page.
+The same shapes are files in `site/public/brand/`:
+
+| File | Use |
+| --- | --- |
+| `mg-mark.svg` | Flat, signal orange. Any dark background. |
+| `mg-mark-extruded.svg` | White face, orange block. Dark backgrounds. |
+| `mg-mark-extruded-light.svg` | Orange face, black block. Light or orange backgrounds. |
+| `mg-badge.svg` | Square avatar: the extruded mark in the clipped-corner frame. |
+
+`site/app/icon.png`, `apple-icon.png` and `favicon.ico` are the flat
+mark on black.
+
 ## Waiting on Matt
-
-Both of these are switched off until Matt sends what's needed.
-
-**Logo.** The nav shows his name as a text wordmark.
-1. Put the file in `site/public/brand/` (SVG preferred, e.g. `logo.svg`).
-2. Set `logoPath: "/brand/logo.svg"` in `site/client.config.ts`.
-3. The nav draws it at 28px tall (`.sg-nav-logo` in `site/app/globals.css`).
 
 **Social accounts.** No social links show on the page. The URLs in
 `client.socials` (only Vimeo today) feed the structured data search
