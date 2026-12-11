@@ -40,6 +40,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { client } from "@/client.config";
 import { showreel, ticker, vimeoBackground, vimeoEmbed } from "@/content/work";
+import { workCopy, workSrcSet } from "@/lib/img";
 import { hero } from "@/content/hero";
 import { VideoLightbox, type LightboxItem } from "./VideoLightbox";
 
@@ -57,6 +58,8 @@ export function ReelHero() {
   // The HD stream's clock: its last reported time and when that came.
   const hdTime = useRef<{ s: number; at: number } | null>(null);
   const [hdOn, setHdOn] = useState(false);
+  // The HD stream's address, set once the page has loaded (see below).
+  const [hdSrc, setHdSrc] = useState<string | null>(null);
   const tcRefs = useRef<HTMLElement[]>([]);
   const [open, setOpen] = useState<LightboxItem | null>(null);
   const close = useCallback(() => setOpen(null), []);
@@ -114,6 +117,30 @@ export function ReelHero() {
     };
   }, []);
 
+  // The HD stream waits for the page's own load to finish, then for the
+  // browser to be idle, so Vimeo's player (about 320 KB of script, then
+  // the video itself) never competes with the hero's first paint, the
+  // fonts or the app starting up. On a decent connection that is about
+  // a second in, much as before; the local loop covers it meanwhile.
+  useEffect(() => {
+    let idle = 0;
+    let timer = 0;
+    const go = () => {
+      const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+      const start = () => setHdSrc(vimeoBackground(showreel.vimeo));
+      if (w.requestIdleCallback) idle = w.requestIdleCallback(start, { timeout: 1500 });
+      else timer = window.setTimeout(start, 300);
+    };
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+    return () => {
+      window.removeEventListener("load", go);
+      const w = window as Window & { cancelIdleCallback?: (id: number) => void };
+      if (idle) w.cancelIdleCallback?.(idle);
+      clearTimeout(timer);
+    };
+  }, []);
+
   // The HD stream: talk to Vimeo's player over postMessage (no SDK).
   useEffect(() => {
     const frame = hdRef.current;
@@ -164,7 +191,7 @@ export function ReelHero() {
       window.removeEventListener("message", onMessage);
       frame.removeEventListener("load", subscribe);
     };
-  }, []);
+  }, [hdSrc]);
 
   // Pause the picture while the full reel plays over it.
   useEffect(() => {
@@ -184,10 +211,24 @@ export function ReelHero() {
         <div ref={stageRef} className="sg-hf-stage">
           <span className="sg-hf-edge" aria-hidden="true" />
           <div ref={frameRef} className="sg-hf-frame">
+            {/* The still under the loop until it plays: a real image, so it
+                can be sized to the screen and fetched first (a video's
+                poster can be neither). The loop draws over it once its
+                first frame is ready. */}
+            <img
+              className="sg-hf-poster"
+              src={workCopy(showreel.poster, 1200)}
+              srcSet={workSrcSet(showreel.poster)}
+              sizes="100vw"
+              alt=""
+              aria-hidden="true"
+              // The app router's React knows fetchPriority, and carries it
+              // onto the preload it writes into the page's head.
+              fetchPriority="high"
+            />
             <video
               ref={videoRef}
               src={showreel.loop}
-              poster={showreel.poster}
               autoPlay
               muted
               loop
@@ -195,20 +236,22 @@ export function ReelHero() {
               aria-hidden="true"
               tabIndex={-1}
             />
-            <iframe
-              ref={hdRef}
-              className="sg-hf-hd"
-              data-on={hdOn ? "" : undefined}
-              src={vimeoBackground(showreel.vimeo)}
-              title="Showreel"
-              allow="autoplay; picture-in-picture"
-              aria-hidden="true"
-              tabIndex={-1}
-            />
+            {hdSrc && (
+              <iframe
+                ref={hdRef}
+                className="sg-hf-hd"
+                data-on={hdOn ? "" : undefined}
+                src={hdSrc}
+                title="Showreel"
+                allow="autoplay; picture-in-picture"
+                aria-hidden="true"
+                tabIndex={-1}
+              />
+            )}
             <button
               type="button"
               className="sg-hf-play"
-              aria-label={`Play the full showreel with sound, ${showreel.runtime}`}
+              aria-label={`Play reel, ${showreel.runtime}, the full showreel with sound`}
               onClick={() =>
                 setOpen({
                   from: frameRef.current,
@@ -247,6 +290,9 @@ export function ReelHero() {
                 ))}
               </div>
             </div>
+            {/* The power-on's glare: white over the picture as the tube
+                opens, fading as it settles. Only shown while it plays. */}
+            <span className="sg-hf-flash" aria-hidden="true" />
           </div>
 
           <div className="sg-hf-slate" aria-hidden="true">

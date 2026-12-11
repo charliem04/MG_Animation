@@ -67,14 +67,15 @@ export const metadata: Metadata = {
 const POWER_ON = `(function(){var d=document.documentElement,seen=false;d.classList.add("js");try{seen=!!sessionStorage.getItem("sg-powered");sessionStorage.setItem("sg-powered","1")}catch(e){}if(seen||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("sg-boot");var t,ev=["wheel","touchstart","keydown","pointerdown"];function end(){clearTimeout(t);d.classList.remove("sg-boot");ev.forEach(function(e){removeEventListener(e,end,true)})}t=setTimeout(end,3800);ev.forEach(function(e){addEventListener(e,end,{capture:true,passive:true})})})();`;
 
 /**
- * Aims the ident at the nav logo. Runs as the HTML is parsed, right
- * after the nav and the ident are in the page (and after the
- * stylesheet, which inline scripts wait for), so the flight's numbers
- * are set before the first paint. The ident is drawn at the logo's own
+ * Aims the ident at the nav logo. It measures the logo just after the
+ * first paint, when the layout is already done, rather than as the HTML
+ * is parsed, which forced the browser to lay the page out early (about
+ * 140ms on a slow phone). The ident is transparent for its first 300ms,
+ * so the frame or two before the numbers land is never seen. The ident is drawn at the logo's own
  * spot and size; these say how far to push it to the middle of the
  * screen and how much to blow it up, and the animation brings it home.
  */
-const AIM_IDENT = `(function(){if(!document.documentElement.classList.contains("sg-boot"))return;var l=document.querySelector(".sg-nav-logo"),m=document.getElementById("sg-ident");if(!l||!m)return;var r=l.getBoundingClientRect();if(!r.width)return;var W=innerWidth,H=innerHeight,b=Math.min(Math.max(150,W*.26),440),h=b*320/530,s=m.style;s.setProperty("--ix",r.left+"px");s.setProperty("--iy",r.top+"px");s.setProperty("--iw",r.width+"px");s.setProperty("--s",b/r.width);s.setProperty("--s0",b*1.1/r.width);s.setProperty("--dx",(W-b)/2-r.left+"px");s.setProperty("--dy",(H-h)/2-r.top+"px");s.setProperty("--dx0",(W-b*1.1)/2-r.left+"px");s.setProperty("--dy0",(H-h*1.1)/2-r.top+"px")})();`;
+const AIM_IDENT = `(function(){if(!document.documentElement.classList.contains("sg-boot"))return;requestAnimationFrame(function(){setTimeout(aim,0)});function aim(){var l=document.querySelector(".sg-nav-logo"),m=document.getElementById("sg-ident");if(!l||!m)return;var r=l.getBoundingClientRect();if(!r.width)return;var W=innerWidth,H=innerHeight,b=Math.min(Math.max(150,W*.26),440),h=b*320/530,s=m.style;s.setProperty("--ix",r.left+"px");s.setProperty("--iy",r.top+"px");s.setProperty("--iw",r.width+"px");s.setProperty("--s",b/r.width);s.setProperty("--s0",b*1.1/r.width);s.setProperty("--dx",(W-b)/2-r.left+"px");s.setProperty("--dy",(H-h)/2-r.top+"px");s.setProperty("--dx0",(W-b*1.1)/2-r.left+"px");s.setProperty("--dy0",(H-h*1.1)/2-r.top+"px")}})();`;
 
 /**
  * The chrome lives here, not on the home page — every route gets the
