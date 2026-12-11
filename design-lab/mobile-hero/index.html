@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matt Guidry: phone hero options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Serif:ital@1&family=Geist+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060607;--ink:#f3f1ec;--dim:#a2a09b;--signal:#fd4d22;--line:#25262a;--mono:"Geist Mono",ui-monospace,monospace;--sans:"Inter Tight",system-ui,sans-serif;--disp:"Archivo",sans-serif;--serif:"Instrument Serif",serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--sans)}
+.intro{max-width:1240px;margin:0 auto;padding:56px 28px 8px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal)}
+.intro h1{font-family:var(--disp);font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:clamp(28px,4vw,46px);line-height:.95;margin:12px 0 14px;letter-spacing:-.01em}
+.intro p{color:var(--dim);max-width:62ch;line-height:1.5;font-size:15px}
+.row{max-width:1600px;margin:0 auto;padding:32px 24px 80px;display:flex;flex-wrap:wrap;gap:40px 32px;justify-content:center}
+.opt{width:360px}
+.opt figcaption{margin-top:18px}
+.opt figcaption b{display:block;font-family:var(--disp);font-weight:800;font-stretch:115%;text-transform:uppercase;font-size:17px;letter-spacing:.01em}
+.opt figcaption b i{font-style:normal;color:var(--signal);margin-right:8px}
+.opt figcaption p{color:var(--dim);font-size:14px;line-height:1.5;margin-top:6px}
+.opt figcaption p em{font-style:normal;color:var(--ink)}
+
+/* phone */
+.phone{width:360px;height:740px;border-radius:44px;padding:10px;background:#18181b;box-shadow:0 0 0 1px #2c2c30,0 30px 60px rgba(0,0,0,.6)}
+.screen{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--bg);--p:0}
+.scr{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.pnav{position:absolute;z-index:5;top:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:10px;padding:0 12px;pointer-events:none;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.pnav svg{width:30px;height:auto}
+.pnav .wm{font-family:var(--disp);font-weight:800;font-stretch:112%;font-size:12.5px;letter-spacing:.02em}
+.pnav .sp{flex:1}
+.pnav .btn{height:30px;border:1px solid rgba(243,241,236,.35);background:rgba(0,0,0,.35);backdrop-filter:blur(6px);border-radius:5px;display:grid;place-items:center;font-size:11.5px;padding:0 10px}
+.pnav .menu{width:30px;padding:0}
+.pnav .menu i{display:block;width:12px;height:1.5px;background:var(--ink);box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink)}
+
+/* pinned hero shared */
+.track{height:1440px}
+.stage{position:sticky;top:0;height:720px}
+.edge,.frame{position:absolute;--k:calc(var(--p)*16px);clip-path:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k))}
+.edge{inset:calc(var(--p)*58px) calc(var(--p)*10px) calc(var(--p)*10px);background:rgba(253,77,34,calc(var(--p)*.7))}
+.frame{inset:calc(var(--p)*58px + var(--p)*1px) calc(var(--p)*11px) calc(var(--p)*11px);background:#000;overflow:hidden;container-type:size}
+.frame video{position:absolute;object-fit:cover;display:block}
+.back{position:absolute;inset:-12%;background:url(media/reel-poster.jpg) center/cover;filter:blur(22px) brightness(.42) saturate(1.15)}
+.rec{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;background:rgba(0,0,0,.55);border:1px solid rgba(243,241,236,.18);padding:4px 7px;border-radius:3px}
+.rec::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--signal);animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.bar{width:44px;height:3px;background:var(--signal);margin:14px 0 10px}
+.name{font-family:var(--disp);font-weight:800;font-stretch:62%;color:#fff;text-transform:uppercase;line-height:.86;letter-spacing:-.015em;font-size:17cqw;white-space:nowrap}
+.role{font-family:var(--serif);font-style:italic;font-size:19px;margin-top:6px;color:#e7e4dd}
+.play{position:absolute;display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;background:rgba(0,0,0,.6);border:1px solid rgba(243,241,236,.25);padding:7px 9px;border-radius:3px}
+.play::before{content:"";border-left:7px solid var(--signal);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+.play span{color:var(--dim)}
+.crawl{position:absolute;left:0;right:0;bottom:0;height:30px;display:flex;align-items:center;background:rgba(0,0,0,.7);border-top:1px solid rgba(243,241,236,.12);overflow:hidden;font-family:var(--disp);font-weight:800;font-stretch:112%;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.crawl .now{position:relative;z-index:1;flex:none;height:100%;display:grid;place-items:center;padding:0 10px;background:var(--signal);color:#000}
+.crawl .run{display:flex;white-space:nowrap;animation:crawl 26s linear infinite}
+.crawl .run span{padding:0 12px}
+.crawl .run span::after{content:"◆";color:var(--signal);font-size:8px;margin-left:24px;vertical-align:2px}
+@keyframes crawl{from{transform:translateX(-50%)}to{transform:none}}
+
+/* A — picture in frame */
+.a .vid{--vt:calc(56px - var(--p)*44px)}
+.a video{left:0;width:100cqw;height:56.25cqw;top:calc(56px - var(--p)*44px)}
+.a .sup{position:absolute;left:5cqw;right:5cqw;top:calc(56px - var(--p)*44px + 56.25cqw + 22px)}
+.a .play{right:10px;top:calc(56px - var(--p)*44px + 56.25cqw - 40px)}
+
+/* B — letterbox */
+.b .frame{--vt:calc(46cqh - 28.1cqw)}
+.b video{left:0;width:100cqw;height:56.25cqw;top:var(--vt)}
+.b .guide{position:absolute;left:0;right:0;height:1px;background:rgba(253,77,34,.45)}
+.b .g1{top:calc(var(--vt) - 1px)}.b .g2{top:calc(var(--vt) + 56.25cqw)}
+.b .slate{position:absolute;left:5cqw;right:5cqw;top:calc(var(--vt) - 30px);display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+.b .slate b{color:var(--ink);font-weight:500}
+.b .slate b::before{content:"● ";color:var(--signal)}
+.b .sup{position:absolute;left:5cqw;right:5cqw;top:calc(var(--vt) + 56.25cqw - 10.5cqw)}
+.b .sup .name{text-shadow:0 3px 24px rgba(0,0,0,.7)}
+.b .sup .bar{margin:0 0 10px}
+.b .play{right:8px;top:calc(var(--vt) + 8px)}
+.b .crawl{background:#000}
+
+/* C — pull-back (positions set in JS) */
+.c video{left:0;top:0}
+.c .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent 45%)}
+.c .back{opacity:0}
+.c .sup{position:absolute;left:5cqw;right:5cqw}
+
+/* D — compact */
+.d-hero{padding-top:52px}
+.d-vid{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.d-vid video{width:100%;height:100%;object-fit:cover;display:block}
+.d-vid .rec{position:absolute;left:10px;top:10px}
+.d-vid .play{right:10px;bottom:10px}
+.d-hero .crawl{position:relative}
+.d-copy{padding:20px 18px 6px}
+.d-copy .bar{margin:0 0 12px}
+.d-copy .name{font-size:61px}
+
+/* after the hero */
+.after{padding:26px 18px 40px}
+.after .lede{font-size:16px;line-height:1.45;color:#dcd9d2}
+.btns{display:flex;gap:10px;margin:18px 0 34px}
+.btns a{flex:1;height:44px;display:grid;place-items:center;border-radius:5px;font-size:13.5px;font-weight:600;border:1px solid rgba(243,241,236,.3)}
+.btns a:first-child{background:var(--signal);border-color:var(--signal);color:#000}
+.sec{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal)}
+.after h3{font-family:var(--disp);font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:30px;margin:8px 0 14px}
+.card{position:relative;aspect-ratio:16/9;margin-bottom:12px;overflow:hidden;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card span{position:absolute;left:10px;bottom:10px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;background:rgba(0,0,0,.7);padding:5px 7px;border-left:2px solid var(--signal)}
+</style>
+</head>
+<body>
+<header class="intro">
+  <div class="eyebrow">Phone hero · four options</div>
+  <h1>Fitting the reel on a phone</h1>
+  <p>Each phone is live: scroll inside it to see the hero shrink into its frame and hand off to the work. The mocks play the site's small preview clip; the real site swaps in the HD stream.</p>
+</header>
+
+<main class="row">
+  <figure class="opt">
+    <div class="phone"><div class="screen a"><div class="scr">
+      <div class="track"><div class="stage"><div class="edge"></div><div class="frame">
+        <div class="back"></div>
+        <video src="media/reel-loop.mp4" poster="media/reel-poster.jpg" autoplay muted loop playsinline></video>
+        <div class="play">Play reel <span>0:59</span></div>
+        <div class="sup"><span class="rec tc">REC 00:00:06:00</span><div class="bar"></div><div class="name">Matt Guidry</div><div class="role">video &amp; animation</div></div>
+        <div class="crawl" data-crawl></div>
+      </div></div></div>
+      <section class="after" data-after></section>
+    </div></div></div>
+    <figcaption><b><i>A</i>Picture in frame</b><p>What's in PR #7. The whole picture sits near the top over a blurred, dimmed still, with the name underneath. <em>Full picture, but the blur fills a lot of the screen.</em></p></figcaption>
+  </figure>
+
+  <figure class="opt">
+    <div class="phone"><div class="screen b"><div class="scr">
+      <div class="track"><div class="stage"><div class="edge"></div><div class="frame">
+        <div class="slate"><b class="tc">REC 00:00:06:00</b><span>Showreel 2026 · 0:59</span></div>
+        <span class="guide g1"></span>
+        <video src="media/reel-loop.mp4" poster="media/reel-poster.jpg" autoplay muted loop playsinline></video>
+        <span class="guide g2"></span>
+        <div class="play">Play <span>0:59</span></div>
+        <div class="sup"><div class="bar"></div><div class="name">Matt Guidry</div><div class="role">video &amp; animation</div></div>
+        <div class="crawl" data-crawl></div>
+      </div></div></div>
+      <section class="after" data-after></section>
+    </div></div></div>
+    <figcaption><b><i>B</i>Letterbox</b><p>The picture centred on broadcast black between thin orange guide lines, with the timecode slate above and the name as a lower third over its bottom edge. <em>The most "on air"; no blur.</em></p></figcaption>
+  </figure>
+
+  <figure class="opt">
+    <div class="phone"><div class="screen c"><div class="scr">
+      <div class="track"><div class="stage"><div class="edge"></div><div class="frame">
+        <div class="back"></div>
+        <video src="media/reel-loop.mp4" poster="media/reel-poster.jpg" autoplay muted loop playsinline></video>
+        <div class="shade"></div>
+        <div class="play">Play reel <span>0:59</span></div>
+        <div class="sup"><span class="rec tc">REC 00:00:06:00</span><div class="bar"></div><div class="name">Matt Guidry</div><div class="role">video &amp; animation</div></div>
+        <div class="crawl" data-crawl></div>
+      </div></div></div>
+      <section class="after" data-after></section>
+    </div></div></div>
+    <figcaption><b><i>C</i>Pull-back</b><p>Opens full screen and cropped, like desktop, then the first scroll pulls back to the whole picture as the frame shrinks, and the name drops below it. <em>Keeps the big opening; the full picture is one swipe away.</em></p></figcaption>
+  </figure>
+
+  <figure class="opt">
+    <div class="phone"><div class="screen d"><div class="scr">
+      <div class="d-hero">
+        <div class="d-vid"><video src="media/reel-loop.mp4" poster="media/reel-poster.jpg" autoplay muted loop playsinline></video><span class="rec tc">REC 00:00:06:00</span><div class="play">Play reel <span>0:59</span></div></div>
+        <div class="crawl" data-crawl></div>
+        <div class="d-copy"><div class="bar"></div><div class="name">Matt Guidry</div><div class="role">video &amp; animation</div></div>
+      </div>
+      <section class="after" data-after></section>
+    </div></div></div>
+    <figcaption><b><i>D</i>Compact</b><p>No pinned scroll on phones. The picture sits under the nav at its own size, the name and buttons come right after, and the work follows. <em>Fastest to the work; loses the shrink-into-frame moment.</em></p></figcaption>
+  </figure>
+</main>
+
+<template id="nav"><nav class="pnav"><svg viewBox="0 0 530 320"><path fill="#fd4d22" d="M429.15 67.76 L398.16 67.83 L409.17 41.07 L379.85 1.76 L294.54 1.76 L265 51.9 L235.46 1.76 L150.15 1.76 L120.83 41.07 L131.84 67.83 L100.85 67.76 L2.16 197.77 L31.9 252.32 L140.38 319.68 L234.7 319.68 L239.7 264.87 L250.16 319.68 L279.84 319.68 L290.3 264.87 L295.3 319.68 L389.62 319.68 L498.1 252.32 L527.84 197.77 Z"/><path fill="#fff" d="M429.87 66.31 L366.67 66.46 L379.56 126.58 L425.29 126.56 L449.93 164.5 L362.24 164.33 L339.66 41.15 L410.81 40.86 L380.57 0.32 L293.72 0.32 L265 49.06 L236.28 0.32 L149.43 0.32 L119.19 40.86 L190.34 41.15 L167.76 164.33 L80.07 164.5 L104.71 126.56 L150.45 126.58 L163.34 66.46 L100.13 66.31 L0.44 197.66 L31.9 252.32 L208.33 252.32 L225.37 65.42 L243.75 105.22 L237.25 252.32 L292.75 252.32 L286.25 105.22 L304.63 65.42 L321.67 252.32 L498.1 252.32 L529.56 197.66 Z"/></svg><span class="wm">MATT GUIDRY</span><span class="sp"></span><span class="btn">Call</span><span class="btn menu"><i></i></span></nav></template>
+
+<script>
+const PASS = ["Logo animation","Documentary","Motion graphics","Comedy skits"];
+const crawlHTML = '<span class="now">Now</span><div class="run">' + [...PASS,...PASS,...PASS,...PASS].map(t=>`<span>${t}</span>`).join("") + "</div>";
+const afterHTML = (lede) => (lede ? `<p class="lede">Logo animation, documentary and motion graphics for brands, organizations and local businesses.</p><div class="btns"><a>Start a project</a><a>See the work</a></div>` : `<p class="lede">Logo animation, documentary and motion graphics for brands, organizations and local businesses.</p><div class="btns"><a>Start a project</a><a>See the work</a></div>`) +
+  `<div class="sec">01 / Documentary</div><h3>Documentary</h3><div class="card"><img src="media/doc-olivia.jpg" alt=""><span>Ridealong: Olivia · 4:17</span></div><div class="card"><img src="media/mo-grocer.jpg" alt=""><span>Grocer · 0:45</span></div><div class="card"><img src="media/logo-clearway.jpg" alt=""><span>Clearway · 0:11</span></div>`;
+
+document.querySelectorAll("[data-crawl]").forEach(el => el.innerHTML = crawlHTML);
+document.querySelectorAll("[data-after]").forEach(el => el.innerHTML = afterHTML());
+const navT = document.getElementById("nav");
+document.querySelectorAll(".screen").forEach(s => s.appendChild(navT.content.cloneNode(true)));
+
+const tc = (t) => { t += 6; const f = Math.floor((t % 1) * 25), s = Math.floor(t) % 60, m = Math.floor(t / 60); const p = n => String(n).padStart(2, "0"); return `REC 00:${p(m)}:${p(s)}:${p(f)}`; };
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = (t) => t * t * (3 - 2 * t);
+
+function tick() {
+  document.querySelectorAll(".screen").forEach(screen => {
+    const scr = screen.querySelector(".scr"), track = screen.querySelector(".track"), stage = screen.querySelector(".stage");
+    let p = 0;
+    if (track) p = Math.min(1, Math.max(0, scr.scrollTop / (track.offsetHeight - stage.offsetHeight)));
+    screen.style.setProperty("--p", p.toFixed(4));
+    const v = screen.querySelector("video");
+    screen.querySelectorAll(".tc").forEach(el => el.textContent = tc(v.currentTime || 0));
+
+    if (screen.classList.contains("c")) {
+      const frame = screen.querySelector(".frame"), W = frame.clientWidth, H = frame.clientHeight;
+      const e = ease(Math.min(1, p * 1.25));
+      const w = lerp(H * 16 / 9, W, e), h = w * 9 / 16;
+      const top = lerp((H - h) / 2, lerp(56, 14, p), e);
+      Object.assign(v.style, { width: w + "px", height: h + "px", left: (W - w) / 2 + "px", top: top + "px" });
+      const sup = screen.querySelector(".sup"), sh = sup.offsetHeight;
+      sup.style.top = lerp(H - 54 - sh, top + h + 22, e) + "px";
+      screen.querySelector(".shade").style.opacity = 1 - e;
+      screen.querySelector(".back").style.opacity = e;
+      const play = screen.querySelector(".play");
+      play.style.top = lerp(H - 54 - play.offsetHeight - sh - 14, top + h - 40, e) + "px";
+      play.style.right = "10px";
+      play.style.opacity = e < .02 ? 1 : 1;
+    }
+  });
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
