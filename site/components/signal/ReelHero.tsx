@@ -1,50 +1,64 @@
 "use client";
 
 /**
- * Hero, "Letterbox": a title card. The name runs the full width of the
- * column, the showreel plays below it in a broadcast monitor's bezel,
- * and what Matt does sits under the picture in orange, flush right,
- * with the sentence and the two buttons to its left.
+ * Hero, "Shrink": the showreel opens full bleed under a clear nav.
+ * Scrolling pins it and pulls the frame in to a border, clipping its
+ * corners to the logo's octagon, until it locks; then an orange
+ * hairline traces the frame and a broadcast slate fades in below it,
+ * and after a short hold the page scrolls on. Styles and the numbers
+ * (border width, lock point) are in app/globals.css under "hero:
+ * Shrink".
  *
- *  · The name is set to exactly the column's width (fit, below), capped
- *    by the screen's height so it never crowds the reel.
- *  · On desktop the reel takes the height the screen has left, so it
- *    grows on a big monitor.
- *  · The reel is a muted loop with a CRT treatment (scanlines, a dark
- *    vignette, a band that rolls down the tube) and a running timecode.
- *    Clicking anywhere on it opens the full reel with sound.
- *  · Both title lines slide in, then glitch (an orange/blue twitch) as
- *    they settle and again every 3 to 5 seconds. Off under reduced
- *    motion and while the tab is hidden.
- *  · Orange camera-framing corners sit out in the margin round it all.
+ * Inside the frame sits the broadcast package: the name keyed in as a
+ * super (REC chip with a running timecode, an orange bar, the
+ * condensed name, the role in italic serif) and a news crawl of what
+ * Matt makes. The crawl runs left to right nonstop and pauses on hover.
+ * Clicking the picture opens the full reel with sound.
  *
- * The words come from content/hero.json, edited in Pages CMS.
+ * On the first visit the power-on (app/layout.tsx) opens the frame and
+ * the super keys in after the ident lands in the nav.
+ *
+ * This component writes --p (0 → 1 across the pinned run) on the
+ * section. Under reduced motion the CSS pins nothing and shows the
+ * reel already locked.
+ *
+ * The words come from content/hero.json and the crawl from the ticker
+ * list in content/work.json, both edited in Pages CMS.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { client } from "@/client.config";
-import { showreel, vimeoEmbed } from "@/content/work";
+import { showreel, ticker, vimeoEmbed } from "@/content/work";
 import { hero } from "@/content/hero";
 import { VideoLightbox, type LightboxItem } from "./VideoLightbox";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** One pass of the crawl: the list, repeated so a pass outruns wide screens. */
+const PASS = [...ticker, ...ticker];
+
 export function ReelHero() {
   const sectionRef = useRef<HTMLElement>(null);
-  const nameRef = useRef<HTMLHeadingElement>(null);
-  const roleRef = useRef<HTMLParagraphElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const tcRef = useRef<HTMLSpanElement>(null);
+  const tcRefs = useRef<HTMLElement[]>([]);
   const [open, setOpen] = useState<LightboxItem | null>(null);
   const close = useCallback(() => setOpen(null), []);
+  const tcRef = (i: number) => (el: HTMLElement | null) => {
+    if (el) tcRefs.current[i] = el;
+  };
 
   // Timecode follows the loop's currentTime, written straight to the
-  // node so it never re-renders the hero 60 times a second.
+  // nodes so it never re-renders the hero 60 times a second.
   useEffect(() => {
     let raf = 0;
+    let last = "";
     const tick = () => {
       const t = (videoRef.current?.currentTime ?? 0) + showreel.loopOffset;
-      if (tcRef.current) {
-        tcRef.current.textContent = `00:${pad(Math.floor(t / 60))}:${pad(Math.floor(t) % 60)}:${pad(Math.floor((t % 1) * 24))}`;
+      const tc = `00:${pad(Math.floor(t / 60))}:${pad(Math.floor(t) % 60)}:${pad(Math.floor((t % 1) * 24))}`;
+      if (tc !== last) {
+        last = tc;
+        tcRefs.current.forEach((el) => (el.textContent = tc));
       }
       raf = requestAnimationFrame(tick);
     };
@@ -52,77 +66,34 @@ export function ReelHero() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  // Fit: the name runs exactly the column's width (CSS caps it by the
-  // screen's height). The name's and the copy row's heights go to CSS
-  // so the reel takes only what is left of the first screen.
+  // The shrink: --p is how far through the pinned run the page is.
   useEffect(() => {
     const section = sectionRef.current;
-    const name = nameRef.current;
-    const role = roleRef.current;
-    if (!section || !name || !role) return;
+    const stage = stageRef.current;
+    if (!section || !stage) return;
     let frame = 0;
-    const fit = () => {
+    let last = -1;
+    const update = () => {
       frame = 0;
-      name.style.setProperty("--fit", "100px");
-      name.style.setProperty("--cap", "100000px");
-      name.style.width = "max-content";
-      const w = name.offsetWidth;
-      name.style.width = "";
-      name.style.removeProperty("--cap");
-      const avail = section.querySelector<HTMLElement>(".sg-lb-shot")?.clientWidth ?? 0;
-      if (w && avail) name.style.setProperty("--fit", `${((100 * avail) / w).toFixed(2)}px`);
-      section.style.setProperty("--h1", `${name.getBoundingClientRect().height.toFixed(1)}px`);
-      section.style.setProperty("--h2", `${role.getBoundingClientRect().height.toFixed(1)}px`);
-      const below = section.querySelector<HTMLElement>(".sg-lb-below");
-      if (below) section.style.setProperty("--hb", `${below.offsetHeight}px`);
+      const run = section.offsetHeight - stage.offsetHeight;
+      const top = section.getBoundingClientRect().top;
+      const p = run > 0 ? Math.min(1, Math.max(0, -top / run)) : 0;
+      const r = Math.round(p * 1000) / 1000;
+      if (r !== last) {
+        last = r;
+        section.style.setProperty("--p", String(r));
+      }
     };
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(fit);
+      if (!frame) frame = requestAnimationFrame(update);
     };
-    fit();
-    document.fonts?.ready.then(schedule);
-    const ro = new ResizeObserver(schedule);
-    ro.observe(section);
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
-      ro.disconnect();
-    };
-  }, []);
-
-  // The glitch: as the titles settle, then every 3 to 5 seconds, the
-  // role a beat after the name.
-  useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const titles: HTMLElement[] = [];
-    if (nameRef.current) titles.push(nameRef.current);
-    if (roleRef.current) titles.push(roleRef.current);
-    const timers: number[] = [];
-    const end = (e: AnimationEvent) => {
-      if (e.animationName === "sg-lb-glitch") (e.currentTarget as HTMLElement).classList.remove("is-glitch");
-    };
-    titles.forEach((t) => t.addEventListener("animationend", end));
-    const glitch = () => {
-      if (document.hidden) return;
-      titles.forEach((t, i) =>
-        timers.push(
-          window.setTimeout(() => {
-            t.classList.remove("is-glitch");
-            void t.offsetWidth;
-            t.classList.add("is-glitch");
-          }, i * 150),
-        ),
-      );
-    };
-    let next = 0;
-    const loop = () => {
-      glitch();
-      next = window.setTimeout(loop, 3000 + Math.random() * 2000);
-    };
-    next = window.setTimeout(loop, 780);
-    return () => {
-      clearTimeout(next);
-      timers.forEach(clearTimeout);
-      titles.forEach((t) => t.removeEventListener("animationend", end));
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
     };
   }, []);
 
@@ -135,79 +106,92 @@ export function ReelHero() {
   }, [open]);
 
   return (
-    <section ref={sectionRef} id="reel" className="section sg-lb" aria-labelledby="hero-name">
-      <div className="sg-lb-shot">
-        <span className="sg-lb-frame" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-        </span>
+    <>
+      <section ref={sectionRef} id="reel" className="sg-hf" aria-labelledby="hero-name">
+        <div ref={stageRef} className="sg-hf-stage">
+          <span className="sg-hf-edge" aria-hidden="true" />
+          <div ref={frameRef} className="sg-hf-frame">
+            <video
+              ref={videoRef}
+              src={showreel.loop}
+              poster={showreel.poster}
+              autoPlay
+              muted
+              loop
+              playsInline
+              aria-hidden="true"
+              tabIndex={-1}
+            />
+            <button
+              type="button"
+              className="sg-hf-play"
+              aria-label={`Play the full showreel with sound, ${showreel.runtime}`}
+              onClick={() =>
+                setOpen({
+                  from: frameRef.current,
+                  title: `${client.businessName} — Showreel`,
+                  label: showreel.year,
+                  src: vimeoEmbed(showreel.vimeo),
+                  poster: showreel.poster,
+                  runtime: showreel.runtime,
+                })
+              }
+            >
+              <span className="sg-hf-playchip" aria-hidden="true">
+                <svg viewBox="0 0 12 12">
+                  <path d="M2 1l9 5-9 5z" fill="currentColor" />
+                </svg>
+                Play reel <span>{showreel.runtime}</span>
+              </span>
+            </button>
 
-        <h1 ref={nameRef} id="hero-name" className="sg-lb-title sg-lb-name">
-          <span className="sg-lb-in">{hero.name}</span>
-        </h1>
+            <div className="sg-hf-sup">
+              <span className="sg-hf-chip" aria-hidden="true">
+                REC <span ref={tcRef(0)}>00:00:00:00</span>
+              </span>
+              <span className="sg-hf-bar" aria-hidden="true" />
+              <h1 id="hero-name" className="sg-hf-name">
+                <span>{hero.name}</span>
+              </h1>
+              <p className="sg-hf-role">{hero.line2}</p>
+            </div>
 
-        <button
-          type="button"
-          className="sg-lb-reel"
-          aria-label={`Play the full showreel with sound, ${showreel.runtime}`}
-          onClick={(e) =>
-            setOpen({
-              from: e.currentTarget,
-              title: `${client.businessName} — Showreel`,
-              label: showreel.year,
-              src: vimeoEmbed(showreel.vimeo),
-              poster: showreel.poster,
-              runtime: showreel.runtime,
-            })
-          }
-        >
-          <video
-            ref={videoRef}
-            src={showreel.loop}
-            poster={showreel.poster}
-            autoPlay
-            muted
-            loop
-            playsInline
-            aria-hidden="true"
-            tabIndex={-1}
-          />
-          <span className="sg-lb-crt" aria-hidden="true">
-            <i />
-          </span>
-          <span className="sg-lb-tag sg-lb-tc" aria-hidden="true">
-            <span className="sg-lb-tally" />
-            <span ref={tcRef}>00:00:00:00</span>
-          </span>
-          <span className="sg-lb-tag sg-lb-chip" aria-hidden="true">
-            <svg viewBox="0 0 12 12" aria-hidden="true">
-              <path d="M2 1l9 5-9 5z" fill="currentColor" />
-            </svg>
-            Play reel <span>{showreel.runtime}</span>
-          </span>
-        </button>
-
-        <div className="sg-lb-below">
-          <div className="sg-lb-copy">
-            <p>{hero.intro}</p>
-            <div className="sg-actions">
-              <a className="sg-btn sg-btn-primary" href="#contact">
-                {hero.primaryButton}
-              </a>
-              <a className="sg-btn sg-btn-ghost" href="#work">
-                {hero.secondaryButton}
-              </a>
+            <div className="sg-hf-crawl" aria-hidden="true">
+              <b>Now</b>
+              <div className="sg-hf-run">
+                {[...PASS, ...PASS].map((w, i) => (
+                  <span key={i}>{w}</span>
+                ))}
+              </div>
             </div>
           </div>
-          <p ref={roleRef} className="sg-lb-title sg-lb-role">
-            <span className="sg-lb-in">{hero.line2}</span>
-          </p>
+
+          <div className="sg-hf-slate" aria-hidden="true">
+            <span>
+              <i />
+              <b>REC</b> <span ref={tcRef(1)}>00:00:00:00</span>
+            </span>
+            <span className="sg-hf-mid">
+              Showreel {showreel.year} · {showreel.runtime}
+            </span>
+            <span>MG · Louisiana</span>
+          </div>
+        </div>
+      </section>
+
+      <div className="section sg-hf-copy">
+        <p>{hero.intro}</p>
+        <div className="sg-actions">
+          <a className="sg-btn sg-btn-primary" href="#contact">
+            {hero.primaryButton}
+          </a>
+          <a className="sg-btn sg-btn-ghost" href="#work">
+            {hero.secondaryButton}
+          </a>
         </div>
       </div>
 
       <VideoLightbox item={open} onClose={close} />
-    </section>
+    </>
   );
 }

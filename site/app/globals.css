@@ -2,42 +2,43 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── SIGNAL — Matt Guidry's site skin ───────────────────────────────
-   A broadcast monitor in a dark room: true black, one hot orange, one
-   ice blue, scanlines and a slight red/blue split, so the footage
-   supplies every other colour. Source of truth: the "Matt Guidry
-   Signal" design system (tokens.json + README).
+/* ── SIGNAL — Matt Guidry's site skin, final system ─────────────────
+   Broadcast black, bone type and one signal orange taken from Matt's
+   MG mark, so the footage supplies every other colour. The retro is
+   in the language now (supers, a news crawl, a timecode, the tube
+   power-on), not in effects laid over the work: no scanlines, glow or
+   RGB split (--fx is 0, which switches them all off).
 
    Two layers below:
-     1. Signal tokens (hex, named as in the design system). Components
-        under components/signal/ read these.
+     1. Signal tokens (hex). Components under components/signal/ read
+        these.
      2. The template's RGB-channel tokens, re-pointed at Signal, so the
         Tailwind utilities (bg-surface, text-accent…) and every older
-        page — legal, 404, cookie banner — land in the same world.
+        page (legal, 404, cookie banner) land in the same world.
 
-   Rules that matter (README → Visual foundations):
+   Rules that matter:
      - signal is the ONE action colour. If it is orange it is clickable
        or live. Text on a signal fill is on-signal, never white.
-     - ice does structure: focus rings, link underlines, the cool split.
+     - ice (bone here) does structure: focus rings, link underlines.
      - line is decorative only; anything you press or type into gets
        line-control for its edge.
-   Contrast (measured in the design system): ink 17:1, ink-dim 5.7:1,
-   signal 6.1:1 on bg; line-control 3.8:1. */
+     - The logo's clipped-corner octagon is the only frame shape.
+   Contrast on bg: ink 18:1, ink-dim 7.6:1, signal 6.4:1, line-control
+   3.6:1. */
 :root {
   color-scheme: dark;
 
   /* 1 ── Signal tokens */
-  /* A soft charcoal, not pure black: easier on the eyes over a long
-     look, and the reel still reads as the darkest, deepest thing. */
-  --bg: #111216;
-  --bg-raised: #1a1b21;
-  --ink-hex: #e4ecff;
-  --ink-dim: #7d879e;
-  --signal: #ff4d1f;
-  --on-signal: #050506;
-  --ice: #9db8ff;
-  --line-hex: #3b4661;
-  --line-control: #5e6b8c;
+  /* Broadcast black: the reel's frame and the page are one surface. */
+  --bg: #060607;
+  --bg-raised: #0d0d0f;
+  --ink-hex: #f3f1ec;
+  --ink-dim: #a2a09b;
+  --signal: #fd4d22;
+  --on-signal: #060607;
+  --ice: #f3f1ec;
+  --line-hex: #25262a;
+  --line-control: #6e6c67;
   --osd: #ffffff;
   --scrim: rgba(0, 0, 0, 0.7);
 
@@ -64,60 +65,54 @@
   --duration-slow: 900ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-step: steps(2);
+  --ease-wipe: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-tube: cubic-bezier(0.7, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* One dial for glow, scanlines and RGB split. 0.7 is the approved look. */
-  --fx: 0.7;
+  /* One dial for glow, scanlines and RGB split. 0 since the final
+     system: the look comes from type and motion now. */
+  --fx: 0;
 
-  /* Two families: Unbounded for headings, titles and buttons-as-names
-     (800 large, 500 small); JetBrains Mono for all running text, labels
-     and figures. Self-hosted via Fontsource (app/layout.tsx). Swap
-     imports and stacks together. */
-  --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;
-  --font-body: "JetBrains Mono", ui-monospace, monospace;
-  --font-utility: "JetBrains Mono", ui-monospace, monospace;
+  /* Archivo (variable width) for the name, supers and headings;
+     Inter Tight for everything you read; Instrument Serif italic for
+     roles; Geist Mono for timecode and labels. Self-hosted via
+     Fontsource (app/layout.tsx). Swap imports and stacks together. */
+  --font-display: "Archivo Variable", "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Inter Tight", system-ui, sans-serif;
+  --font-utility: "Geist Mono", ui-monospace, monospace;
+  --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: var(--font-utility);
 
   /* 2 ── Template tokens, as RGB channels for Tailwind opacity */
-  --brand: 157 184 255; /* ice */
-  --brand-strong: 228 236 255;
-  --brand-soft: 125 135 158; /* ink-dim */
+  --brand: 243 241 236; /* ice (bone) */
+  --brand-strong: 243 241 236;
+  --brand-soft: 162 160 155; /* ink-dim */
 
-  --accent: 255 77 31; /* signal */
-  --accent-lift: 255 106 66;
-  --accent-press: 224 61 20;
-  --accent-ink: 5 5 6; /* on-signal */
+  --accent: 253 77 34; /* signal */
+  --accent-lift: 255 110 72;
+  --accent-press: 226 60 20;
+  --accent-ink: 6 6 7; /* on-signal */
 
-  --ink: 228 236 255;
-  --ink-soft: 228 236 255;
-  --ink-faint: 125 135 158;
-  --ink-invert: 228 236 255;
-  --ink-invert-soft: 200 210 232;
+  --ink: 243 241 236;
+  --ink-soft: 243 241 236;
+  --ink-faint: 162 160 155;
+  --ink-invert: 243 241 236;
+  --ink-invert-soft: 210 208 203;
 
-  --surface: 17 18 22;
-  --surface-alt: 26 27 33;
-  --surface-deep: 17 18 22;
-  --surface-deep-alt: 26 27 33;
+  --surface: 6 6 7;
+  --surface-alt: 13 13 15;
+  --surface-deep: 6 6 7;
+  --surface-deep-alt: 13 13 15;
 
   --danger: 255 138 128;
   --danger-soft: 40 12 12;
 
-  --line: 59 70 97;
-  --line-dark: 94 107 140;
+  --line: 37 38 42;
+  --line-dark: 110 108 103;
 
   --rib: 26px;
 
-  /* 3 ── Hero (Letterbox) and nav */
-  --lb-ab-r: rgba(255, 77, 31, 0.85);
-  --lb-ab-b: rgba(111, 155, 255, 0.85);
-  --lb-ab-halo: rgba(228, 236, 255, 0.22);
-  --lb-split-r: rgba(255, 77, 31, 0.95);
-  --lb-split-b: rgba(111, 155, 255, 0.95);
-  --lb-scanline: rgba(0, 0, 0, 0.24);
-  --lb-crt-edge: rgba(0, 0, 0, 0.52);
-  --lb-crt-roll: rgba(255, 255, 255, 0.05);
-  --lb-chip: rgba(17, 18, 22, 0.58);
-  --lb-chip-edge: rgba(228, 236, 255, 0.28);
-  --nav-scrim: rgba(17, 18, 22, 0.84);
+  --nav-scrim: rgba(6, 6, 7, 0.84);
 }
 
 html {
@@ -156,7 +151,8 @@ body {
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 900;
+  font-stretch: 125%;
   text-transform: uppercase;
   color: var(--ink-hex);
   letter-spacing: -0.01em;
@@ -303,14 +299,21 @@ html {
     padding-inline: var(--space-6);
   }
 }
-/* The tally light: steady, the way a camera shows it is rolling. */
-.sg-nav-tally {
-  width: 10px;
-  height: 10px;
-  background: var(--signal);
+/* The MG monogram, in signal orange, ahead of the name. It leans in
+   a few degrees and brightens when you point at it. */
+.sg-nav-logo {
+  display: block;
+  height: 28px;
+  width: auto;
+  flex: none;
+  color: var(--signal);
+  transition: transform var(--duration-fast) var(--ease-out), filter var(--duration-fast) var(--ease-out);
 }
-/* The logo, once client.logoPath is set. Sized to the bar's height. */
-.sg-nav-logo { display: block; height: 28px; width: auto; }
+.sg-nav-mark:hover .sg-nav-logo,
+.sg-nav-mark:focus-visible .sg-nav-logo {
+  transform: translateY(-1px) scale(1.06);
+  filter: drop-shadow(0 0 calc(var(--fx) * 10px) rgba(255, 77, 31, 0.55));
+}
 .sg-nav-links {
   display: flex;
   gap: var(--space-5);
@@ -330,8 +333,41 @@ html {
   transition: color var(--duration-fast) var(--ease-out);
 }
 .sg-nav-links a:hover,
-.sg-nav-links a[aria-current] {
+.sg-nav-links a[aria-current],
+.sg-nav-links a[data-going] {
   color: var(--ink-hex);
+}
+/* While a click's scroll glides past other sections, only the link
+   you clicked is lit. */
+.sg-nav-links:has(a[data-going]) a[aria-current]:not([data-going]):not(:hover) {
+  color: var(--ink-dim);
+}
+/* Clear over the reel: brighter links with a soft shadow, and a
+   smoked Call button, so the bar reads over any footage. */
+.sg-navbar:not([data-scrolled]):not([data-menu-open]) .sg-nav-links a {
+  color: rgba(243, 241, 236, 0.86);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+}
+.sg-navbar:not([data-scrolled]):not([data-menu-open]) .sg-nav-links a:hover,
+.sg-navbar:not([data-scrolled]):not([data-menu-open]) .sg-nav-links a[aria-current] {
+  color: #fff;
+}
+.sg-navbar:not([data-scrolled]):not([data-menu-open]) .sg-nav-name {
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+}
+.sg-navbar:not([data-scrolled]):not([data-menu-open]) .sg-nav-call {
+  background: rgba(6, 6, 7, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(243, 241, 236, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.sg-navbar:not([data-scrolled]):not([data-menu-open]) .sg-nav-call:hover {
+  box-shadow: inset 0 0 0 1px var(--signal);
+}
+.sg-navbar:not([data-scrolled]):not([data-menu-open]) .sg-menu-btn {
+  background: rgba(6, 6, 7, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 .sg-nav-links a:focus-visible {
   outline: 2px solid var(--ice);
@@ -587,308 +623,412 @@ html {
   transform: none;
 }
 
-/* ── hero: Letterbox ──
-   A title card: the name the column's full width, the showreel in a
-   broadcast monitor's bezel, what Matt does under it in orange, flush
-   right, the sentence and the buttons to its left. Orange camera-
-   framing corners sit out in the margin round it all.
+/* ── hero: Shrink ──
+   The reel opens full bleed under a clear nav. Scrolling pins it and
+   pulls the frame in, clipping its corners to the logo's octagon,
+   until it locks at a border (70% of the way through the pinned run).
+   At the lock an orange hairline traces the frame and a broadcast
+   slate fades into the bottom margin; the last stretch holds it locked,
+   then the page scrolls on.
 
-   One rhythm round the reel: the bezel's outer edge lines up with the
-   text column, and sits --lb-gap from the copy below and --lb-gap +
-   --lb-lift from the name above (the lift lets the name stand clear).
-   ReelHero.tsx writes --fit (the name's size) and --h1 / --hb (the
-   name's and the copy row's heights). On desktop the whole spread,
-   name to buttons, fits the first screen: the hero runs wider than the
-   page's column and the reel takes only the height that is left. */
-.sg-lb {
-  --lb-navh: 64px;
-  --lb-bz: 15px;
-  --lb-gap: 32px;
-  --lb-lift: 28px;
-  --lb-pt: 52px;
-  --lb-pb: 40px;
-  padding-block: var(--lb-pt) var(--lb-pb);
-}
-.sg-lb-shot {
-  position: relative;
-}
-.sg-lb-title {
-  margin: 0;
-  text-transform: none;
-  font-family: var(--font-display);
-  font-weight: 800;
-  line-height: 0.86;
-  letter-spacing: -0.04em;
-  white-space: nowrap;
-  padding-right: 0.06em;
-  color: var(--ink-hex);
-  /* The original hero's split, always on and sized with the type:
-     orange a hair left, blue a hair right, a faint halo. */
-  --lb-ab: -0.02em 0 var(--lb-ab-r), 0.02em 0 var(--lb-ab-b), 0 0 0.1em var(--lb-ab-halo);
-  text-shadow: var(--lb-ab);
-}
-.sg-lb-in {
-  display: inline-block;
-}
-.sg-lb-name {
-  font-size: min(var(--fit, 14vw), 20vh);
-}
-.sg-lb-role {
-  font-size: min(11vh, 6.4vw, 104px);
-  color: var(--signal);
-  text-align: right;
-}
+   Inside the frame, the broadcast package: the name keyed in as a
+   super (REC chip with the running timecode, an orange bar, the
+   condensed name, the role in italic serif) and a news crawl of what
+   Matt makes along the bottom, running left to right nonstop (it
+   pauses while you hover it).
 
-/* The reel, in its monitor bezel (box-shadow, so it never moves the layout). */
-.sg-lb-reel {
+   ReelHero.tsx writes --p, 0 → 1 across the pinned run. Without
+   JavaScript --p stays 0: a full-bleed reel that scrolls away. */
+.sg-hf {
+  --navh: 64px;
+  --b: clamp(20px, 5vw, 88px); /* the locked border */
+  --gap: clamp(5px, 0.6vw, 10px); /* frame to hairline */
+  --q: min(calc(var(--p, 0) / 0.7), 1);
+  --in: calc(var(--q) * var(--b));
+  --it: calc(var(--q) * (var(--navh) + var(--b) * 0.5));
+  --k: calc(var(--q) * clamp(10px, 1.6vw, 26px));
+  --oct: polygon(
+    var(--k) 0,
+    calc(100% - var(--k)) 0,
+    100% var(--k),
+    100% calc(100% - var(--k)),
+    calc(100% - var(--k)) 100%,
+    var(--k) 100%,
+    0 calc(100% - var(--k)),
+    0 var(--k)
+  );
   position: relative;
-  display: block;
-  width: calc(100% - 2 * var(--lb-bz));
-  margin: calc(var(--lb-bz) + var(--lb-gap) + var(--lb-lift)) var(--lb-bz) calc(var(--lb-bz) + var(--lb-gap));
-  padding: 0;
-  border: 0;
+  height: 200vh;
+  height: 200svh;
+  margin-top: calc(-1 * var(--navh));
+}
+.sg-hf-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
   overflow: hidden;
-  background: var(--bg);
-  color: var(--ink-hex);
-  cursor: pointer;
-  aspect-ratio: 4 / 3;
-  box-shadow: 0 0 0 1px var(--line-hex), 0 0 0 14px var(--bg-raised), 0 0 0 15px var(--line-control);
+  background: #000;
 }
-.sg-lb-reel video {
-  display: block;
+.sg-hf-frame {
+  --crawl-h: clamp(38px, 4.4cqw, 60px);
+  position: absolute;
+  inset: var(--it) var(--in) var(--in);
+  z-index: 1;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #000;
+  clip-path: var(--oct);
+}
+.sg-hf-frame video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  pointer-events: none;
-  filter: contrast(1.06) saturate(1.08);
+  display: block;
 }
-.sg-lb-reel:focus-visible {
-  outline: 2px solid var(--ice);
-  outline-offset: -2px;
-}
-
-/* Retro CRT, as the old hero had it: scanlines, a dark vignette and a
-   faint band that rolls down the tube every 7 seconds. */
-.sg-lb-crt {
+.sg-hf-frame::after {
+  content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
-  overflow: hidden;
   pointer-events: none;
   background:
-    repeating-linear-gradient(to bottom, transparent 0 2px, var(--lb-scanline) 2px 3px),
-    radial-gradient(ellipse at center, transparent 55%, var(--lb-crt-edge) 100%);
+    linear-gradient(90deg, rgba(0, 0, 0, 0.62), transparent 58%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.66), transparent 48%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.28) var(--navh), transparent calc(var(--navh) + 72px));
 }
-.sg-lb-crt i {
+/* The whole picture opens the full reel; the chip says so. */
+.sg-hf-play {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: -20%;
-  height: 18%;
-  background: linear-gradient(to bottom, transparent, var(--lb-crt-roll), transparent);
-  will-change: transform;
-  animation: sg-roll 7s linear infinite;
-}
-@keyframes sg-roll {
-  to {
-    transform: translateY(778%);
-  }
-}
-
-/* Timecode (bottom left) and the play chip (bottom right). */
-.sg-lb-tag {
-  position: absolute;
-  bottom: 16px;
+  inset: 0;
   z-index: 2;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.sg-hf-play:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: -6px;
+}
+.sg-hf-playchip {
+  position: absolute;
+  right: max(20px, 5cqw);
+  bottom: calc(var(--crawl-h) + max(20px, 3cqw));
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 12px;
-  background: var(--lb-chip);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: inset 0 0 0 1px var(--lb-chip-edge);
-  font: 400 13px/1 var(--font-body);
+  gap: 10px;
+  padding: 10px 14px;
+  font: 500 12px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
   transition: background-color var(--duration-fast), color var(--duration-fast), box-shadow var(--duration-fast);
 }
-.sg-lb-tc {
-  left: 16px;
-  font: 400 13px/1 var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-.sg-lb-tally {
-  width: 8px;
-  height: 8px;
-  background: var(--signal);
-}
-.sg-lb-chip {
-  right: 16px;
-}
-.sg-lb-chip svg {
+.sg-hf-playchip svg {
   width: 10px;
   height: 10px;
+  color: var(--signal);
 }
-.sg-lb-chip span {
+.sg-hf-playchip span {
   color: var(--ink-dim);
-  font-variant-numeric: tabular-nums;
-  transition: color var(--duration-fast);
 }
-.sg-lb-reel:hover .sg-lb-chip,
-.sg-lb-reel:focus-visible .sg-lb-chip {
+.sg-hf-play:hover .sg-hf-playchip,
+.sg-hf-play:focus-visible .sg-hf-playchip {
   background: var(--signal);
   color: var(--on-signal);
   box-shadow: none;
 }
-.sg-lb-reel:hover .sg-lb-chip span,
-.sg-lb-reel:focus-visible .sg-lb-chip span {
+.sg-hf-play:hover .sg-hf-playchip svg,
+.sg-hf-play:hover .sg-hf-playchip span,
+.sg-hf-play:focus-visible .sg-hf-playchip svg,
+.sg-hf-play:focus-visible .sg-hf-playchip span {
   color: var(--on-signal);
 }
-.sg-lb-reel:active .sg-lb-chip {
-  transform: translateY(1px);
-}
 
-/* Under the reel: the sentence and the buttons, then the role. */
-.sg-lb-below {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-}
-.sg-lb-copy {
-  display: grid;
-  gap: 20px;
-}
-.sg-lb-copy p {
-  margin: 0;
-  max-width: 46ch;
-  font-size: 18px;
-  line-height: 1.55;
-  color: var(--ink-dim);
-}
-@media (max-width: 760px) {
-  .sg-lb {
-    --lb-bz: 14px;
-    --lb-gap: 20px;
-    --lb-lift: 12px;
-    padding-top: 40px;
-  }
-  .sg-lb-role {
-    order: -1;
-    text-align: left;
-  }
-}
-/* Full screen: the role sits right of the copy, and the reel takes the
-   screen's height down to the role line, up to a 1.78 : 1 frame. */
-@media (min-width: 761px) {
-  /* Type a step smaller on desktop, so the reel gets the height. */
-  .sg-lb-name {
-    font-size: min(var(--fit, 14vw), 12vh);
-  }
-  .sg-lb-role {
-    font-size: min(9vh, 5.4vw, 88px);
-  }
-  .sg-lb {
-    max-width: 1440px;
-    /* Room for the framing corners, which sit 24px outside the spread. */
-    padding-inline: var(--space-6);
-    --lb-gap: 24px;
-    --lb-lift: 16px;
-    --lb-pt: 32px;
-    --lb-pb: 32px;
-  }
-  .sg-lb-below {
-    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
-    align-items: start;
-    gap: 24px 48px;
-  }
-  .sg-lb-reel {
-    aspect-ratio: auto;
-    height: clamp(
-      220px,
-      calc(100svh - var(--lb-navh) - var(--lb-pt) - var(--lb-pb) - var(--h1, 150px) - var(--hb, 130px) - 2 * (var(--lb-bz) + var(--lb-gap)) - var(--lb-lift)),
-      calc((min(100vw, 1440px) - 2 * var(--space-6)) / 1.78)
-    );
-  }
-}
-
-/* The camera-framing corners, out in the margin, never on the text. */
-.sg-lb-frame {
+/* the super */
+.sg-hf-sup {
   position: absolute;
-  inset: -24px calc(-0.6 * var(--space-6));
+  left: max(20px, 5cqw);
+  right: max(20px, 5cqw);
+  bottom: calc(var(--crawl-h) + max(28px, 4cqw));
+  z-index: 3;
+  color: #fff;
   pointer-events: none;
 }
-.sg-lb-frame i {
-  position: absolute;
-  width: clamp(24px, 3vw, 44px);
-  height: clamp(24px, 3vw, 44px);
-  border: 0 solid var(--signal);
+.sg-hf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: max(12px, 1.4cqw);
+  padding: 6px 10px;
+  font: 500 max(11px, 1cqw)/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  background: rgba(0, 0, 0, 0.6);
 }
-.sg-lb-frame i:nth-child(1) { top: 0; left: 0; border-width: 2px 0 0 2px; --x: -12px; --y: -12px; }
-.sg-lb-frame i:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; --x: 12px; --y: -12px; }
-.sg-lb-frame i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; --x: -12px; --y: 12px; }
-.sg-lb-frame i:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; --x: 12px; --y: 12px; }
-@media (max-width: 760px) {
-  .sg-lb-frame {
-    inset: -16px -10px;
+.sg-hf-chip::before,
+.sg-hf-slate i {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+  animation: sg-tally 1.6s steps(1) infinite;
+}
+@keyframes sg-tally {
+  50% {
+    opacity: 0.25;
+  }
+}
+.sg-hf-bar {
+  display: block;
+  width: min(20cqw, 280px);
+  height: max(4px, 0.55cqw);
+  margin-bottom: max(10px, 1.2cqw);
+  background: var(--signal);
+  transform-origin: left;
+}
+.sg-hf-name {
+  margin: 0;
+  overflow: hidden;
+  font-size: min(11cqw, 19vh);
+  font-weight: 800;
+  font-stretch: 62%;
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+.sg-hf-name span {
+  display: block;
+  padding-top: 0.04em;
+}
+.sg-hf-role {
+  margin: max(10px, 1cqw) 0 0;
+  font: italic 400 max(19px, 2.1cqw)/1.15 var(--font-serif);
+  color: #fff;
+  text-transform: lowercase;
+}
+
+/* the crawl */
+.sg-hf-crawl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  height: var(--crawl-h);
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  font: 800 calc(var(--crawl-h) * 0.4) / var(--crawl-h) var(--font-display);
+  font-stretch: 62%;
+  text-transform: uppercase;
+  color: var(--ink-hex);
+}
+.sg-hf-crawl b {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  padding: 0 max(14px, 1.6cqw);
+  font-weight: 900;
+  background: var(--signal);
+  color: var(--on-signal);
+}
+.sg-hf-run {
+  display: flex;
+  flex: none;
+  white-space: nowrap;
+  animation: sg-crawl 36s linear infinite;
+}
+.sg-hf-run span {
+  flex: none;
+  padding-left: max(24px, 3cqw);
+}
+.sg-hf-run span::after {
+  content: "◆";
+  margin-left: max(24px, 3cqw);
+  font-size: 0.7em;
+  vertical-align: 0.15em;
+  color: var(--signal);
+}
+.sg-hf-crawl:hover .sg-hf-run {
+  animation-play-state: paused;
+}
+/* Left to right: the run starts shifted back by one pass and slides
+   forward to where it began, then loops without a seam. */
+@keyframes sg-crawl {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: none;
   }
 }
 
-/* One entrance: the titles slide in, the frame locks on, then the
-   glitch loop (ReelHero.tsx) takes over. */
-.sg-lb-in {
-  animation: sg-lb-slide 800ms var(--ease-out) backwards;
+/* the lock: hairline round the frame, slate in the bottom margin */
+.sg-hf-edge {
+  position: absolute;
+  inset: calc(var(--it) - var(--gap)) calc(var(--in) - var(--gap)) calc(var(--in) - var(--gap));
+  z-index: 0;
+  background: var(--signal);
+  opacity: clamp(0, (var(--p, 0) - 0.62) * 5, 1);
+  --kk: calc(var(--k) + var(--gap) * 0.42);
+  clip-path: polygon(
+    var(--kk) 0,
+    calc(100% - var(--kk)) 0,
+    100% var(--kk),
+    100% calc(100% - var(--kk)),
+    calc(100% - var(--kk)) 100%,
+    var(--kk) 100%,
+    0 calc(100% - var(--kk)),
+    0 var(--kk)
+  );
 }
-.sg-lb-role .sg-lb-in {
-  animation-delay: 140ms;
+.sg-hf-edge::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  background: #000;
+  clip-path: inherit;
 }
-.sg-lb-frame i {
-  animation: sg-lb-lock 560ms steps(4) backwards;
+.sg-hf-slate {
+  position: absolute;
+  left: var(--in);
+  right: var(--in);
+  bottom: 0;
+  z-index: 2;
+  height: calc(var(--in) - var(--gap));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font: 500 clamp(9px, 0.8vw, 12px)/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-hex);
+  opacity: clamp(0, (var(--p, 0) - 0.66) * 5, 1);
+  pointer-events: none;
 }
-.sg-lb-title.is-glitch {
-  animation: sg-lb-glitch 460ms steps(1);
+.sg-hf-slate > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
-@keyframes sg-lb-slide {
+.sg-hf-slate b {
+  font-weight: 500;
+  color: var(--signal);
+}
+
+/* the line under the reel: what Matt does, and the two ways in */
+.sg-hf-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-5) var(--space-6);
+  padding-block: clamp(40px, 6vw, 88px) clamp(8px, 2vw, 24px);
+}
+.sg-hf-copy p {
+  max-width: 34ch;
+  margin: 0;
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.35;
+  color: var(--ink-hex);
+}
+
+/* entrances: quick on a repeat visit, after the ident on the first */
+.sg-hf {
+  --hf-d: 0s;
+}
+.sg-boot .sg-hf {
+  --hf-d: 2.1s;
+}
+.sg-hf-bar {
+  animation: sg-bar 0.5s calc(var(--hf-d) + 0.1s) var(--ease-wipe) both;
+}
+.sg-hf-name span {
+  animation: sg-up 0.85s calc(var(--hf-d) + 0.25s) var(--ease-out) both;
+}
+.sg-hf-chip,
+.sg-hf-role,
+.sg-hf-playchip {
+  animation: sg-fade 0.6s calc(var(--hf-d) + 0.6s) both;
+}
+.sg-hf-crawl {
+  animation: sg-crawl-in 0.6s calc(var(--hf-d) + 0.7s) var(--ease-out) both;
+}
+@keyframes sg-bar {
   from {
-    transform: translateX(-6%);
+    transform: scaleX(0);
+  }
+}
+@keyframes sg-up {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes sg-fade {
+  from {
     opacity: 0;
   }
 }
-@keyframes sg-lb-lock {
+@keyframes sg-crawl-in {
   from {
-    transform: translate(var(--x), var(--y));
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
+    transform: translateY(100%);
   }
 }
-@keyframes sg-lb-glitch {
-  0% {
-    transform: translate(5px, -2px);
-    text-shadow: -6px 0 var(--lb-split-r), 6px 0 var(--lb-split-b);
+
+@media (max-width: 600px) {
+  .sg-hf {
+    --navh: 56px;
   }
-  20% {
-    transform: translate(-5px, 2px);
-    text-shadow: 6px 0 var(--lb-split-r), -6px 0 var(--lb-split-b);
+  .sg-hf-name {
+    font-size: 17cqw;
   }
-  40% {
-    transform: translate(2px, 1px);
-    text-shadow: -3px 0 var(--lb-split-r), 3px 0 var(--lb-split-b);
+  .sg-hf-playchip {
+    top: calc(var(--navh) + 16px);
+    bottom: auto;
+    padding: 8px 10px;
+    font-size: 11px;
   }
-  60% {
-    transform: translate(-1px, 0);
-    text-shadow: 2px 0 var(--lb-split-r), -2px 0 var(--lb-split-b);
+  .sg-hf-slate {
+    font-size: 9px;
+    letter-spacing: 0.04em;
   }
-  80% {
-    transform: none;
-    text-shadow: var(--lb-ab);
+  .sg-hf-slate .sg-hf-mid {
+    display: none;
   }
 }
+
+/* Reduced motion: no pin and no scrub. The reel sits locked, framed,
+   with the hairline and slate showing; the crawl stands still. */
 @media (prefers-reduced-motion: reduce) {
-  .sg-lb-in,
-  .sg-lb-frame i,
-  .sg-lb-crt i,
-  .sg-lb-title.is-glitch {
+  .sg-hf {
+    --p: 1 !important;
+    height: auto;
+  }
+  .sg-hf-stage {
+    position: relative;
+  }
+  .sg-hf-run,
+  .sg-hf-chip::before,
+  .sg-hf-slate i,
+  .sg-hf-bar,
+  .sg-hf-name span,
+  .sg-hf-chip,
+  .sg-hf-role,
+  .sg-hf-playchip,
+  .sg-hf-crawl {
     animation: none !important;
   }
 }
@@ -916,35 +1056,6 @@ html {
   object-fit: cover;
   display: block;
 }
-/* ── ticker ── */
-.sg-ticker {
-  border-block: 1px solid var(--line-hex);
-  overflow: hidden;
-  padding-block: var(--space-3);
-  white-space: nowrap;
-}
-.sg-ticker-track {
-  display: inline-flex;
-  gap: var(--space-6);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(18px, 2.4vw, 28px);
-  line-height: 1;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  animation: sg-tick 28s linear infinite;
-}
-/* The split is for the words; the stars stay clean. */
-.sg-ticker-track .sg-sep {
-  color: var(--signal);
-  text-shadow: none;
-}
-@keyframes sg-tick {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 /* ── work sections ── */
 .sg-work {
   display: grid;
@@ -1018,39 +1129,77 @@ html {
   display: block;
   transition: transform var(--duration-slow) var(--ease-out);
 }
-.sg-split {
+/* Hover: the octagon frame draws in orange and a lower-third keys in
+   from the left with the title, the kind of piece and its runtime. */
+.sg-thumb::before {
+  content: "";
   position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-  mix-blend-mode: screen;
+  inset: 8px;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px transparent;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  background:
+    linear-gradient(var(--signal), var(--signal)) top / 100% 1px no-repeat,
+    linear-gradient(var(--signal), var(--signal)) bottom / 100% 1px no-repeat,
+    linear-gradient(var(--signal), var(--signal)) left / 1px 100% no-repeat,
+    linear-gradient(var(--signal), var(--signal)) right / 1px 100% no-repeat;
   opacity: 0;
-  transition: opacity var(--duration-fast), transform var(--duration-mid) var(--ease-out);
+  transition: opacity 400ms var(--ease-out);
 }
-.sg-split-r {
-  filter: url(#sg-only-r);
+.sg-ls {
+  position: absolute;
+  left: 0;
+  bottom: 14px;
+  z-index: 3;
+  display: grid;
+  gap: 2px;
+  max-width: calc(100% - 28px);
+  padding: 7px 14px 8px 11px;
+  text-align: left;
+  background: rgba(0, 0, 0, 0.82);
+  box-shadow: inset 3px 0 0 var(--signal);
+  transform: translateX(-102%);
+  transition: transform 550ms var(--ease-out);
 }
-.sg-split-b {
-  filter: url(#sg-only-b);
+.sg-ls b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 800 19px/1.05 var(--font-display);
+  font-stretch: 62%;
+  text-transform: uppercase;
+  color: #fff;
+}
+.sg-ls small {
+  font: 500 11px/1.2 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.sg-tag {
+  transition: opacity 200ms;
 }
 .sg-card:hover .sg-thumb img,
 .sg-card:focus-visible .sg-thumb img {
   transform: scale(1.04);
 }
-.sg-card:hover .sg-split,
-.sg-card:focus-visible .sg-split {
-  opacity: calc(0.9 * var(--fx));
+.sg-card:hover .sg-thumb::before,
+.sg-card:focus-visible .sg-thumb::before {
+  opacity: 1;
 }
-/* Hard channel split, no easing (Signal motion notes). */
-.sg-card:hover .sg-split-r,
-.sg-card:focus-visible .sg-split-r {
-  transform: translateX(-6px);
-  transition-timing-function: steps(1);
+.sg-card:hover .sg-ls,
+.sg-card:focus-visible .sg-ls {
+  transform: none;
 }
-.sg-card:hover .sg-split-b,
-.sg-card:focus-visible .sg-split-b {
-  transform: translateX(6px);
-  transition-timing-function: steps(1);
+.sg-card:hover .sg-tag-rt,
+.sg-card:focus-visible .sg-tag-rt {
+  opacity: 0;
+}
+@media (hover: none) {
+  .sg-ls {
+    display: none;
+  }
 }
 .sg-card:focus-visible {
   outline: none;
@@ -1753,6 +1902,25 @@ textarea.sg-input {
 }
 
 /* ── footer ── */
+/* The extruded mark signs every page off above the small print, and
+   links home. */
+.sg-foot-mark {
+  display: block;
+  width: clamp(72px, 9vw, 112px);
+  margin-block: clamp(40px, 6vw, 72px) var(--space-5);
+  --mark-face: var(--ink-hex);
+  --mark-depth: var(--signal);
+  transition: transform var(--duration-mid) var(--ease-out);
+}
+.sg-foot-mark svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sg-foot-mark:hover,
+.sg-foot-mark:focus-visible {
+  transform: translateY(-4px);
+}
 .sg-foot {
   border-top: 1px solid var(--line-hex);
   padding-block: 20px;
@@ -1770,27 +1938,107 @@ textarea.sg-input {
 }
 
 /* ══ MOTION ══════════════════════════════════════════════════════════
-   Power-on once per visit; sections slice-wipe in behind a scan line;
-   display headings glitch as the line passes, then settle. The power-on is switched on by a tiny
-   script in <head> (app/layout.tsx) so it starts on the first frame;
-   the wipes are armed by components/signal/SignalMotion.tsx. With no
-   JS nothing is hidden. */
-.sg-boot #sg-screen {
-  transform-origin: center 30vh;
-  animation: sg-power var(--duration-slow) var(--ease-out) both;
+   Power-on once per visit; sections slice-wipe in behind a glowing
+   scan line as they come up the screen, their headings glitching as
+   the line passes. The power-on is
+   switched on by a tiny script in <head> (app/layout.tsx) so it starts
+   on the first frame; the wipes are armed by
+   components/signal/SignalMotion.tsx. With no JS nothing is hidden. */
+/* The power-on (started by POWER_ON in app/layout.tsx, which adds
+   .sg-boot to <html> once per visit). Matt's extruded mark appears big
+   on black with its depth springing out; at 1.2s the reel's frame
+   tube-opens behind it (a dot, a fringed line, then the picture); the
+   mark flies up into the nav, where the same white-and-orange mark is
+   the logo, and the real nav logo takes over as it lands. AIM_IDENT in
+   app/layout.tsx sets the flight's numbers. */
+#sg-ident {
+  display: none;
 }
+.sg-boot #sg-ident {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  animation: sg-ident-bg 1.2s linear both;
+}
+@keyframes sg-ident-bg {
+  0%,
+  75% {
+    background: #000;
+  }
+  100% {
+    background: transparent;
+  }
+}
+#sg-ident svg {
+  position: absolute;
+  left: var(--ix, 50%);
+  top: var(--iy, 50%);
+  width: var(--iw, 0);
+  height: auto;
+  overflow: visible;
+  transform-origin: 0 0;
+  animation: sg-ident 2.6s var(--ease-tube) both;
+}
+#sg-ident .mark-depth {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: sg-depth-in 0.6s 0.3s var(--ease-spring) both;
+}
+@keyframes sg-ident {
+  0% {
+    transform: translate(var(--dx0), var(--dy0)) scale(var(--s0));
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  52% {
+    transform: translate(var(--dx), var(--dy)) scale(var(--s));
+  }
+  86% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+}
+@keyframes sg-depth-in {
+  from {
+    transform: scaleY(0);
+  }
+}
+.sg-boot .sg-hf-frame {
+  animation: sg-power 1s 1.2s var(--ease-tube) both;
+}
+.sg-boot .sg-navbar {
+  animation: sg-fade 0.6s 1.9s both;
+}
+.sg-boot .sg-nav-logo {
+  animation: sg-fade 0.2s 2.24s both;
+}
+/* The tube warming up: a white dot, a line with an orange/blue
+   fringe, a small overshoot, then the picture. Also the brief-sent
+   card. */
 @keyframes sg-power {
   0% {
-    transform: scaleY(0.004) scaleX(0.6);
-    filter: brightness(4);
+    transform: scale(0.002, 0.002);
+    filter: brightness(6);
   }
-  35% {
-    transform: scaleY(0.004) scaleX(1);
-    filter: brightness(3);
+  28% {
+    transform: scale(1, 0.004);
+    filter: brightness(6) drop-shadow(0 -2px 0 #fd4d22) drop-shadow(0 2px 0 #6f9bff);
   }
-  70% {
-    transform: scaleY(1);
-    filter: brightness(1.4);
+  62% {
+    transform: scale(1, 1.02);
+    filter: brightness(1.8);
+  }
+  78% {
+    transform: scale(1, 0.99);
+    filter: brightness(1.15);
   }
   100% {
     transform: none;
@@ -1799,8 +2047,10 @@ textarea.sg-input {
 }
 /* Slice wipe. A section enters by being uncovered left to right over
    about a second, with a glowing orange scan line riding the leading
-   edge and a soft trail behind it; the heading glitches (RGB split)
-   as the line passes it. The clip only exists while it plays, so it
+   edge and a soft trail behind it; the heading glitches (an orange/blue
+   split) as the line passes it. These keep their own glow values: the
+   scan line is the one effect that survives --fx being 0. The clip
+   only exists while it plays, so it
    never trims glows or focus rings afterwards. */
 [data-wipe] {
   --wipe-time: 1000ms;
@@ -1834,11 +2084,11 @@ textarea.sg-input {
   background: linear-gradient(
     to right,
     transparent,
-    rgba(255, 77, 31, calc(0.22 * var(--fx))) 70%,
+    rgba(253, 77, 34, 0.16) 70%,
     rgba(255, 140, 100, 0.9) calc(100% - 3px),
     #fff2ec 100%
   );
-  box-shadow: 4px 0 calc(var(--fx) * 22px) rgba(255, 77, 31, 0.7);
+  box-shadow: 4px 0 16px rgba(253, 77, 34, 0.7);
   animation: sg-wipe-edge var(--wipe-time) var(--wipe-ease) forwards;
 }
 @keyframes sg-wipe-edge {
@@ -1888,8 +2138,6 @@ textarea.sg-input {
 
 /* Keep the glows; drop the power-on, wipes, jitter, ticker and roll. */
 @media (prefers-reduced-motion: reduce) {
-  .sg-boot #sg-screen,
-  .sg-ticker-track,
   .sg-rec::before,
   [data-wipe].sg-in h2,
   .sg-form-off,

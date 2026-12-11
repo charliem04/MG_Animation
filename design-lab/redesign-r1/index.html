@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matt Guidry redesign directions</title>
+<meta name="claude:search" content="Four redesign directions for a video and animation portfolio site, each written as a small design system: palette, type, layout, motion and a live hero mock-up with a replayable TV power-on. Dark broadcast, film-title, arcade cabinet and light edit-bay concepts, compared side by side. A design review document, like a studio pitch deck for a website.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Big+Shoulders+Display:wght@700;900&family=Instrument+Serif:ital@0;1&family=Unbounded:wght@500;800&family=JetBrains+Mono:wght@400;700&family=Geist:wght@400;600;800&family=Geist+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: a studio pitching four looks to a client, confident and specific
+   IDEA   a broadcast rundown: each direction is a "segment" with its own set, slate and live monitor
+   PICTURE each segment opens on a working hero mock-up playing Matt's real reel, with its own power-on and scroll move
+   COLOUR the brand's black and signal orange (#FD4D22) hold the document; each segment swaps in its own set palette
+   TYPE   document in Inter Tight; each segment specimens its own display + text pair
+   LAYOUT laptop: monitor full width under a title row, specs in two columns below; phone: title, monitor, specs stacked */
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#ecebe7;--dim:#9a9893;--line:#2a2a2d;--sig:#fd4d22;--panel:#141416}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img,video{max-width:100%;display:block}
+.band{padding-block:clamp(36px,5vw,80px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+h1,h2,h3{margin:0;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0 0 .8em}
+.scroll{overflow-x:auto}
+
+/* document chrome */
+.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);max-width:none}
+.top .mk{width:40px;color:var(--sig);flex:none}
+.top nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
+.top nav a{flex:none;text-decoration:none;font-size:14px;padding:10px 12px;border-radius:2px;color:var(--dim)}
+.top nav a:hover,.top nav a:focus-visible{color:var(--ink);background:#ffffff10}
+.top b{font-weight:600;font-size:15px;white-space:nowrap}
+
+/* intro */
+.intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
+.intro h1{font-size:clamp(34px,5vw,58px);font-weight:600}
+.intro .lede{font-size:18px;color:#cfcdc8;max-width:58ch}
+.diag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:40px}
+.diag div{background:var(--bg);padding:22px}
+.diag h3{font-size:19px;margin-bottom:8px;font-weight:600}
+.diag p{color:var(--dim);font-size:15px;margin:0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px 28px;margin-top:36px}
+.rules div{border-top:2px solid var(--sig);padding-top:12px}
+.rules b{display:block;margin-bottom:4px}
+.rules span{color:var(--dim);font-size:15px}
+.refs{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.refs a{font-size:14px;text-decoration:none;border:1px solid var(--line);padding:8px 12px;border-radius:2px}
+.refs a:hover{border-color:var(--sig)}
+.refs em{font-style:normal;color:var(--dim)}
+
+/* segment shell */
+.seg{border-top:1px solid var(--line);--p:0}
+.seghead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:end;margin-bottom:28px}
+.seghead .ltr{font:800 clamp(56px,8vw,104px)/.8 "Archivo",sans-serif;font-stretch:125%;color:var(--acc)}
+.seghead h2{font-size:clamp(30px,4vw,48px);font-family:var(--disp);font-weight:var(--dispw,800)}
+.seghead p{color:var(--sdim);margin:6px 0 0;max-width:60ch;font-size:17px}
+.replay{font:600 15px "Inter Tight",sans-serif;background:var(--acc);color:var(--accink,#0b0b0c);border:0;min-height:44px;padding:0 18px;border-radius:2px;cursor:pointer;white-space:nowrap}
+.replay:focus-visible{outline:2px solid var(--sink);outline-offset:3px}
+.specs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 40px;margin-top:36px}
+.blk h3{font-size:20px;margin-bottom:12px;font-weight:600;font-family:"Inter Tight",sans-serif}
+.blk p,.blk li{color:var(--sdim);font-size:15.5px}
+.blk ul{margin:0;padding-left:1.1em}
+.blk li{margin-bottom:6px}
+.blk li b{color:var(--sink);font-weight:600}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px}
+.sw div{border:1px solid var(--sline);border-radius:2px;overflow:hidden;font-size:13px}
+.sw i{display:block;height:64px}
+.sw span{display:block;padding:8px 10px;color:var(--sdim)}
+.sw span b{display:block;color:var(--sink);font-weight:600;font-family:"Geist Mono",monospace;font-size:13px}
+.type .big{font-family:var(--disp);font-weight:var(--dispw,800);font-size:clamp(34px,4.4vw,54px);line-height:1;color:var(--sink);margin-bottom:10px}
+.type .bod{font-family:var(--body);color:var(--sink);font-size:16px;margin-bottom:10px}
+.type .meta{font:13px "Geist Mono",monospace;color:var(--sdim)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--sline);vertical-align:top}
+th{font-weight:600;color:var(--sink)}
+td{color:var(--sdim)}
+td:first-child{color:var(--sink);white-space:nowrap}
+.ease{font-family:"Geist Mono",monospace;font-size:13px;white-space:nowrap}
+.verdict{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--sline);border:1px solid var(--sline);margin-top:32px}
+.verdict div{background:var(--sbg);padding:18px 20px}
+.verdict b{display:block;color:var(--sink);margin-bottom:4px}
+.verdict span{color:var(--sdim);font-size:15px}
+
+/* the monitor: a browser-ish frame holding each mock */
+.mon{position:relative;border:1px solid var(--sline);border-radius:6px;overflow:hidden;background:#000;aspect-ratio:16/9.4;container-type:inline-size}
+.mon .scr{position:absolute;inset:0;overflow:hidden;background:var(--mbg)}
+.mon video{width:100%;height:100%;object-fit:cover}
+.mnav{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:3cqw;padding:2.4cqw 3cqw;z-index:5;font-size:max(9px,1.25cqw)}
+.mnav svg{width:5.4cqw;flex:none}
+.mnav .sp{margin-left:auto}
+.mnav span{opacity:.8}
+.cap{font-size:13px;color:var(--sdim);margin-top:10px}
+
+/* work card specimens */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{position:relative;overflow:hidden;aspect-ratio:16/10;cursor:pointer;background:#000}
+.card img{width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.16,1,.3,1),filter .6s}
+.card .t{position:absolute;left:12px;bottom:10px;right:12px;font-size:14px;z-index:2}
+.card .t small{display:block;opacity:.75;font-size:12px}
+
+/* ── A · BROADCAST ───────────────────────────── */
+.a{--sbg:#08090b;--sink:#f3f1ec;--sdim:#a3a19c;--sline:#26272b;--acc:#fd4d22;--disp:"Archivo",sans-serif;--body:"Inter Tight",sans-serif;--mbg:#000;background:var(--sbg);color:var(--sink)}
+.a .seghead h2{font-stretch:118%}
+.a .type .big{font-stretch:125%;letter-spacing:-.03em;text-transform:uppercase}
+.a .scr .vid{position:absolute;inset:calc(var(--p)*0cqw + (1 - var(--p))*7cqw);clip-path:polygon(2cqw 0,calc(100% - 2cqw) 0,100% 2cqw,100% calc(100% - 2cqw),calc(100% - 2cqw) 100%,2cqw 100%,0 calc(100% - 2cqw),0 2cqw);transition:inset .1s linear}
+.a .scr .vid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0008 0,#0000 30%,#0000 50%,#000c 100%)}
+.a .mnav{color:#fff}
+.a .mnav svg{color:var(--acc)}
+.a .mnav .cta{background:var(--acc);color:#000;padding:.6cqw 1.3cqw;font-weight:600}
+.a .ttl{position:absolute;left:10cqw;bottom:9cqw;right:10cqw;z-index:3;color:#fff;display:flex;justify-content:space-between;align-items:flex-end;gap:3cqw}
+.a .ttl h4{margin:0;font:900 9.4cqw/.82 "Archivo",sans-serif;font-stretch:125%;letter-spacing:-.04em;text-transform:uppercase}
+.a .ttl h4 span{display:block;overflow:hidden}
+.a .ttl h4 span i{display:block;font-style:normal}
+.a .ttl .m{font:max(9px,1.2cqw)/1.5 "Geist Mono",monospace;text-align:right;opacity:.85;white-space:nowrap}
+.a .ttl .m b{color:var(--acc);font-weight:500}
+.a .card img{filter:saturate(.85)}
+.a .card:hover img{transform:scale(1.06);filter:saturate(1.05)}
+.a .card::before{content:"";position:absolute;inset:8px;z-index:2;border:1px solid #fff0;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);transition:border-color .4s}
+.a .card:hover::before{border-color:var(--acc)}
+.a .card .t{font-family:"Archivo";font-stretch:115%;font-weight:700;text-transform:uppercase;letter-spacing:.01em;transform:translateY(6px);transition:transform .6s cubic-bezier(.16,1,.3,1);text-shadow:0 1px 12px #000}
+.a .card:hover .t{transform:none}
+.a .card .t small{font:400 11px "Geist Mono",monospace;text-transform:none}
+/* power-on A: phosphor line, chroma fringe, then the title lifts out of masks */
+.a .scr.on .vid{animation:aOn 1.15s cubic-bezier(.7,0,.2,1) both}
+.a .scr.on .ttl h4 span i{animation:aUp .9s cubic-bezier(.16,1,.3,1) both}
+.a .scr.on .ttl h4 span:nth-child(1) i{animation-delay:1s}
+.a .scr.on .ttl h4 span:nth-child(2) i{animation-delay:1.08s}
+.a .scr.on .ttl .m,.a .scr.on .mnav{animation:fade .6s 1.25s both}
+@keyframes aOn{0%{transform:scale(.002,.002);filter:brightness(6)}28%{transform:scale(1,.004);filter:brightness(6) drop-shadow(0 -2px 0 #fd4d22) drop-shadow(0 2px 0 #6f9bff)}62%{transform:scale(1,1.02);filter:brightness(1.8)}78%{transform:scale(1,.99);filter:brightness(1.15)}100%{transform:none;filter:none}}
+@keyframes aUp{from{transform:translateY(105%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* ── B · TITLE SEQUENCE ──────────────────────── */
+.b{--sbg:#0d0b0a;--sink:#efe9e1;--sdim:#a69d92;--sline:#2c2723;--acc:#fd4d22;--disp:"Big Shoulders Display",sans-serif;--dispw:900;--body:"Inter Tight",sans-serif;--mbg:#000;background:var(--sbg);color:var(--sink)}
+.b .seghead h2{text-transform:uppercase;letter-spacing:.01em;font-size:clamp(38px,5vw,60px)}
+.b .type .big{text-transform:uppercase;letter-spacing:.01em}
+.b .type .ser{font:italic 28px/1.1 "Instrument Serif",serif;color:var(--sink);margin-bottom:10px}
+.b .scr .vid{position:absolute;inset:0}
+.b .scr .vid video{filter:contrast(1.08) saturate(.9)}
+.b .matte{position:absolute;left:0;right:0;height:calc(12cqw - var(--p)*4cqw);background:#000;z-index:2}
+.b .matte.t{top:0}
+.b .matte.btm{bottom:0}
+.b .mnav{color:#efe9e1;z-index:6}
+.b .mnav svg{color:#efe9e1}
+.b .mnav span{font:italic max(10px,1.5cqw) "Instrument Serif",serif;opacity:.9}
+.b .ttl{position:absolute;left:4cqw;right:4cqw;bottom:2.2cqw;z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:3cqw;color:#efe9e1}
+.b .ttl h4{margin:0;font:900 8.2cqw/.8 "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.005em}
+.b .ttl h4 em{font:italic 400 3.4cqw/1 "Instrument Serif",serif;text-transform:none;color:var(--acc);display:block;margin-bottom:.6cqw;letter-spacing:0}
+.b .ttl .m{font:max(9px,1.15cqw)/1.4 "Geist Mono",monospace;text-align:right;opacity:.8;white-space:nowrap}
+.b .card .bar{position:absolute;left:0;right:0;height:22%;background:#000;z-index:1;transition:transform .8s cubic-bezier(.65,0,.35,1)}
+.b .card .bar.u{top:0}
+.b .card .bar.d{bottom:0}
+.b .card:hover .bar.u{transform:translateY(-100%)}
+.b .card:hover .bar.d{transform:translateY(100%)}
+.b .card .t{font:900 20px/1 "Big Shoulders Display";text-transform:uppercase;bottom:6px;transition:opacity .4s}
+.b .card .t small{font:italic 14px "Instrument Serif",serif;text-transform:none;opacity:.85}
+.b .card:hover img{transform:scale(1.03)}
+/* power-on B: the projector gate. Mattes close to a slit, light hits, they open to scope */
+.b .scr.on .matte.t{animation:bTop 1.4s cubic-bezier(.77,0,.18,1) both}
+.b .scr.on .matte.btm{animation:bBot 1.4s cubic-bezier(.77,0,.18,1) both}
+.b .scr.on .vid{animation:bFlick 1.4s steps(1) both}
+.b .scr.on .ttl h4{animation:bTrack 1.2s 1.2s cubic-bezier(.16,1,.3,1) both}
+.b .scr.on .ttl .m,.b .scr.on .mnav,.b .scr.on .ttl em{animation:fade .8s 1.6s both}
+@keyframes bTop{0%{height:50.2%}35%{height:49.6%}100%{height:calc(12cqw - var(--p)*4cqw)}}
+@keyframes bBot{0%{height:50.2%}35%{height:49.6%}100%{height:calc(12cqw - var(--p)*4cqw)}}
+@keyframes bFlick{0%{filter:brightness(0)}20%{filter:brightness(3)}24%{filter:brightness(.4)}30%{filter:brightness(2)}36%{filter:none}}
+@keyframes bTrack{from{letter-spacing:.2em;opacity:0}to{letter-spacing:.005em;opacity:1}}
+
+/* ── C · CABINET ─────────────────────────────── */
+.c{--sbg:#0a0a12;--sink:#eef0ff;--sdim:#9da1b8;--sline:#262839;--acc:#fd4d22;--disp:"Unbounded",sans-serif;--body:"JetBrains Mono",monospace;--mbg:radial-gradient(120% 90% at 50% 40%,#171a2e,#07070c 70%);background:var(--sbg);color:var(--sink)}
+.c .seghead h2{font-weight:800}
+.c .scr{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);align-items:center;gap:4cqw;padding:10cqw 6cqw 6cqw}
+.c .bez{position:relative;aspect-ratio:4/3;padding:1.1cqw;background:linear-gradient(160deg,#fd4d22,#a32a0c);clip-path:polygon(4cqw 0,calc(100% - 4cqw) 0,100% 4cqw,100% calc(100% - 4cqw),calc(100% - 4cqw) 100%,4cqw 100%,0 calc(100% - 4cqw),0 4cqw);transform:perspective(900px) rotateY(calc(-14deg + var(--p)*14deg));transition:transform .1s linear}
+.c .bez .glass{position:relative;width:100%;height:100%;overflow:hidden;clip-path:inherit;background:#000;border-radius:2cqw}
+.c .bez .glass::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 2px,#0003 2px 3px),radial-gradient(130% 100% at 50% 50%,#0000 60%,#000a);mix-blend-mode:multiply;opacity:0;transition:opacity .4s}
+.c .bez:hover .glass::after{opacity:1}
+.c .lft{color:#eef0ff}
+.c .lft svg{width:62%;margin-bottom:2.4cqw;--mark-face:#eef0ff}
+.c .lft h4{margin:0 0 1.4cqw;font:800 4.4cqw/1 "Unbounded",sans-serif}
+.c .lft p{font:max(9px,1.25cqw)/1.6 "JetBrains Mono",monospace;color:#9da1b8;margin:0 0 2cqw}
+.c .lft .btn{display:inline-block;background:var(--acc);color:#0a0a12;font:700 max(9px,1.15cqw) "JetBrains Mono";padding:1cqw 1.8cqw;box-shadow:0 .6cqw 0 #8a2209}
+.c .mnav{color:#eef0ff;font-family:"JetBrains Mono"}
+.c .mnav svg{color:var(--acc)}
+.c .mnav .sc{color:var(--acc)}
+.c .card{transform-style:preserve-3d;transition:transform .5s cubic-bezier(.16,1,.3,1);box-shadow:0 0 0 #8a2209;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px)}
+.c .card:hover{transform:translateY(-6px)}
+.c .card:hover img{transform:scale(1.04)}
+.c .cardw{filter:drop-shadow(0 0 0 #fd4d22);transition:filter .5s cubic-bezier(.16,1,.3,1)}
+.c .cardw:hover{filter:drop-shadow(0 8px 0 #fd4d22)}
+.c .card .t{font:700 13px "JetBrains Mono";text-shadow:0 1px 10px #000}
+.c .card .t small{font-weight:400}
+/* power-on C: attract mode. The extruded mark builds, the bezel glass ignites */
+.c .lft svg use{transform-box:fill-box}
+.c .scr.on .lft svg .mark-depth{animation:cDepth .7s .15s cubic-bezier(.34,1.56,.64,1) both;transform-origin:50% 0}
+.c .scr.on .lft svg .mark-face{animation:cFace .5s cubic-bezier(.34,1.56,.64,1) both;transform-origin:50% 50%}
+.c .scr.on .glass video{animation:aOn 1s .6s cubic-bezier(.7,0,.2,1) both}
+.c .scr.on .lft h4,.c .scr.on .lft p,.c .scr.on .lft .btn{animation:cStep .5s steps(4) both}
+.c .scr.on .lft h4{animation-delay:1.1s}
+.c .scr.on .lft p{animation-delay:1.3s}
+.c .scr.on .lft .btn{animation-delay:1.5s}
+@keyframes cDepth{from{transform:scaleY(0)}to{transform:none}}
+@keyframes cFace{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes cStep{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+
+/* ── D · EDIT BAY (light) ────────────────────── */
+.d{--sbg:#f4f4f2;--sink:#111;--sdim:#5d5c59;--sline:#d9d8d4;--acc:#fd4d22;--accink:#111;--disp:"Geist",sans-serif;--body:"Geist",sans-serif;--mbg:#f4f4f2;background:var(--sbg);color:var(--sink)}
+.d .seghead h2{font-weight:800;letter-spacing:-.04em}
+.d .type .big{letter-spacing:-.05em}
+.d .mon{border-color:#cfcecb;background:#f4f4f2}
+.d .mnav{color:#111;font-family:"Geist"}
+.d .mnav svg{color:#111}
+.d .mnav .sp{color:var(--acc);font-weight:600}
+.d .scr{padding:9cqw 4cqw 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:3cqw;align-content:start}
+.d .scr h4{margin:0;font:800 7.2cqw/.88 "Geist",sans-serif;letter-spacing:-.06em;color:#111}
+.d .scr .lede{font:max(9px,1.3cqw)/1.5 "Geist";color:#5d5c59;margin-top:1.6cqw}
+.d .vidw{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.d .vidw .tc{position:absolute;left:1cqw;top:1cqw;font:max(8px,1.05cqw) "Geist Mono";background:#fd4d22;color:#111;padding:.3cqw .7cqw}
+.d .tl{grid-column:1/-1;margin-top:2cqw;border-top:1px solid #cfcecb;position:relative;padding-top:1.4cqw}
+.d .ruler{height:1.6cqw;background:repeating-linear-gradient(90deg,#999 0 1px,#0000 1px 2cqw);opacity:.6}
+.d .track{display:flex;gap:.5cqw;margin-top:.8cqw}
+.d .track div{flex:1;height:6.5cqw;background-size:cover;background-position:center;border-radius:2px;outline:1px solid #0002}
+.d .track div:nth-child(2){flex:1.6}
+.d .track div:nth-child(4){flex:.7}
+.d .ph{position:absolute;top:0;bottom:-2cqw;width:2px;background:var(--acc);left:calc(var(--p)*100%);z-index:3}
+.d .ph::before{content:"";position:absolute;top:-.6cqw;left:-.8cqw;border:.8cqw solid #0000;border-top-color:var(--acc)}
+.d .card{background:#ddd}
+.d .card .scrub{position:absolute;left:0;right:0;bottom:0;height:3px;background:#0003;z-index:2}
+.d .card .scrub i{display:block;height:100%;width:var(--x,0%);background:var(--acc)}
+.d .card .t{color:#fff;font:600 15px "Geist";text-shadow:0 1px 10px #0008;bottom:12px}
+.d .card .t small{font:400 12px "Geist Mono"}
+.d .card:hover img{transform:scale(1.04)}
+/* power-on D: a light set. Grey tube, white line, the page develops like a print */
+.d .scr.on{animation:dDev 1.3s cubic-bezier(.7,0,.2,1) both}
+.d .scr.on .ph{animation:dSweep 1.3s .9s cubic-bezier(.65,0,.35,1) both}
+.d .scr.on h4,.d .scr.on .lede{animation:fade .7s 1.1s both}
+@keyframes dDev{0%{clip-path:inset(49.8% 0);filter:brightness(1.6) contrast(.2)}35%{clip-path:inset(49.8% 0)}70%{clip-path:inset(0 0);filter:brightness(1.2) contrast(.6)}100%{clip-path:inset(0);filter:none}}
+@keyframes dSweep{from{left:0}to{left:calc(var(--p)*100%)}}
+
+/* compare */
+.cmp td,.cmp th{border-color:var(--line)}
+.cmp th{color:var(--ink)}
+.cmp td{color:var(--dim)}
+.cmp td:first-child{color:var(--ink)}
+.dots{white-space:nowrap;letter-spacing:2px;color:var(--sig)}
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px;margin-top:28px}
+.next div{background:var(--panel);border:1px solid var(--line);padding:20px}
+.next b{display:block;margin-bottom:6px}
+.next span{color:var(--dim);font-size:15px}
+footer.band{border-top:1px solid var(--line);color:var(--dim);font-size:14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+footer svg{width:64px;--mark-face:#ecebe7}
+
+@media(max-width:860px){.intro,.specs{grid-template-columns:minmax(0,1fr)}.diag{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards .card:nth-child(3){display:none}.seghead{grid-template-columns:minmax(0,1fr) auto}.seghead .ltr{display:none}}
+@media(max-width:600px){.top b{display:none}.mon{aspect-ratio:4/5}.a .ttl{flex-direction:column;align-items:flex-start;left:7cqw;bottom:8cqw}.a .ttl h4{font-size:15cqw}.a .ttl .m{text-align:left;font-size:11px}.b .ttl{flex-direction:column;align-items:flex-start}.b .ttl h4{font-size:15cqw}.b .ttl h4 em{font-size:6.5cqw}.b .ttl .m{text-align:left;font-size:11px}.b .matte{height:calc(30cqw - var(--p)*10cqw)}.c .scr{grid-template-columns:minmax(0,1fr);padding:16cqw 6cqw 6cqw;gap:5cqw}.c .lft svg{width:34%}.c .lft h4{font-size:8cqw}.c .lft p{font-size:12px}.c .lft .btn{font-size:11px;padding:2cqw 3cqw}.d .scr{grid-template-columns:minmax(0,1fr);padding-top:16cqw}.d .scr h4{font-size:14cqw}.d .scr .lede{font-size:13px}.d .track div{height:12cqw}.mnav{font-size:11px;padding:4cqw}.mnav svg{width:10cqw}.mnav span:not(.sp):not(.cta):not(.sc){display:none}.verdict{grid-template-columns:minmax(0,1fr)}.seghead{grid-template-columns:minmax(0,1fr)}.replay{justify-self:start}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="mgF" d="M429.87 66.31 L366.67 66.46 L379.56 126.58 L425.29 126.56 L449.93 164.5 L362.24 164.33 L339.66 41.15 L410.81 40.86 L380.57 0.32 L293.72 0.32 L265 49.06 L236.28 0.32 L149.43 0.32 L119.19 40.86 L190.34 41.15 L167.76 164.33 L80.07 164.5 L104.71 126.56 L150.45 126.58 L163.34 66.46 L100.13 66.31 L0.44 197.66 L31.9 252.32 L208.33 252.32 L225.37 65.42 L243.75 105.22 L237.25 252.32 L292.75 252.32 L286.25 105.22 L304.63 65.42 L321.67 252.32 L498.1 252.32 L529.56 197.66 Z"/>
+    <path id="mgD" d="M429.15 67.76 L398.16 67.83 L409.17 41.07 L379.85 1.76 L294.54 1.76 L265 51.9 L235.46 1.76 L150.15 1.76 L120.83 41.07 L131.84 67.83 L100.85 67.76 L2.16 197.77 L31.9 252.32 L140.38 319.68 L234.7 319.68 L239.7 264.87 L250.16 319.68 L279.84 319.68 L290.3 264.87 L295.3 319.68 L389.62 319.68 L498.1 252.32 L527.84 197.77 Z"/>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <svg class="mk" viewBox="0 0 530 253" aria-hidden="true"><use href="#mgF" fill="currentColor"/></svg>
+    <b>Redesign directions · round 1</b>
+    <nav aria-label="Sections">
+      <a href="#why">Why</a><a href="#broadcast">A · Broadcast</a><a href="#titles">B · Title Sequence</a><a href="#cabinet">C · Cabinet</a><a href="#editbay">D · Edit Bay</a><a href="#compare">Compare</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band" id="why">
+  <div class="wrap">
+    <div class="intro">
+      <h1>Make the footage the loudest thing on the page, and let the retro TV be the frame around it</h1>
+      <p class="lede">Four directions for mattjyguidry.tv, each written as a small design system you could build from. Every one keeps the TV power-on, adds Matt's new MG mark, and moves the CRT effects off the work and onto the edges. Hit play on any monitor to replay its power-on; scroll past it to see its scroll move.</p>
+    </div>
+    <div class="diag">
+      <div><h3>The effects compete with the work</h3><p>Scanlines, glow, RGB split and a recurring glitch sit on the reel and the headings at all times. The eye reads the treatment before it reads the footage.</p></div>
+      <div><h3>Everything is on one plane</h3><p>Same-weight boxes, one border style, one depth. Nothing comes forward or falls back, so nothing feels cinematic. Scale contrast and layering are what fix "flat".</p></div>
+      <div><h3>Motion decorates instead of directs</h3><p>Wipes and glitches play the same way everywhere. Cinematic sites use motion as camera work: it reveals, pushes in, and hands you to the next shot.</p></div>
+    </div>
+    <div class="rules">
+      <div><b>Picture first</b><span>The reel opens big, unfiltered, edge to edge or close to it. Treatments only on transitions and hover.</span></div>
+      <div><b>Retro as punctuation</b><span>Timecode, tally light, the power-on, the clipped-corner frame from the logo. Used at moments, never as wallpaper.</span></div>
+      <div><b>One motion grammar</b><span>One expo-out curve, three durations, Lenis smooth scroll driving scroll-linked moves (GSAP ScrollTrigger, already free).</span></div>
+      <div><b>Depth</b><span>Layered planes, huge-to-tiny type contrast, the extruded logo as the one 3D object.</span></div>
+    </div>
+    <div class="refs">
+      <a href="https://www.jackh.ca">jackh.ca <em>· client ref: wide display type, orange on black, framed panels</em></a>
+      <a href="https://www.magicbus.tv">magicbus.tv <em>· client ref: restraint, warm dark, full-bleed imagery</em></a>
+      <a href="https://somesuch.co">somesuch.co <em>· huge title over full-bleed film</em></a>
+      <a href="https://mvsm.com">mvsm.com <em>· mark-led preloader, colour-field reveals</em></a>
+      <a href="https://buck.co">buck.co <em>· quiet editorial index, work does the talking</em></a>
+    </div>
+  </div>
+</section>
+
+<!-- A -->
+<section class="seg a band" id="broadcast" data-seg>
+  <div class="wrap">
+    <div class="seghead">
+      <span class="ltr" aria-hidden="true">A</span>
+      <div><h2>Broadcast</h2><p>A network's prestige ident. Full-bleed reel, a wide grotesk name set like a channel title, and one orange signal. The closest to Somesuch, with Jack Harrison's wide type grown up.</p></div>
+      <button class="replay" type="button">Replay power-on</button>
+    </div>
+    <div class="mon"><div class="scr">
+      <div class="vid"><video src="media/reel-loop.mp4" poster="media/reel-poster.jpg" autoplay muted loop playsinline></video></div>
+      <div class="mnav"><svg viewBox="0 0 530 253"><use href="#mgF" fill="currentColor"/></svg><span>Matt Guidry</span><span class="sp">Work</span><span>About</span><span class="cta">Start a project</span></div>
+      <div class="ttl"><h4><span><i>Matt</i></span><span><i>Guidry</i></span></h4><div class="m"><b>●</b> REC 00:00:12:08<br>Showreel 2026 · 0:59<br>Video &amp; animation, Louisiana</div></div>
+    </div></div>
+    <p class="cap">Scroll: the reel starts inset in the logo's clipped-corner frame and pushes to full bleed as you scroll in.</p>
+    <div class="specs">
+      <div class="blk"><h3>Palette</h3><div class="sw">
+        <div><i style="background:#08090b"></i><span><b>#08090B</b>Set black</span></div>
+        <div><i style="background:#f3f1ec"></i><span><b>#F3F1EC</b>Bone type</span></div>
+        <div><i style="background:#fd4d22"></i><span><b>#FD4D22</b>Signal, one use per screen</span></div>
+        <div><i style="background:#26272b"></i><span><b>#26272B</b>Hairline</span></div>
+      </div></div>
+      <div class="blk type"><h3>Type</h3><div class="big">Matt Guidry</div><div class="bod">Inter Tight for reading. Short lines, generous leading, no monospace paragraphs.</div><div class="meta">Archivo 900 at 125% width · Inter Tight 400/500 · Geist Mono for timecode only</div></div>
+      <div class="blk"><h3>Motion</h3><div class="scroll"><table>
+        <tr><th>Moment</th><th>Behaviour</th><th>Timing</th></tr>
+        <tr><td>Power-on</td><td>Dot, phosphor line with orange/blue fringe, vertical open with a small overshoot; then the name rises out of masks. Plays on the reel only, the rest of the page stays still.</td><td class="ease">1.15s + .9s</td></tr>
+        <tr><td>Scroll</td><td>Lenis lerp .085. Reel scales from inset to full-bleed; name parallaxes up at .6× speed and fades.</td><td class="ease">scrubbed</td></tr>
+        <tr><td>Section in</td><td>Headings rise from a mask, line by line. No wipes.</td><td class="ease">.9s expo-out, 80ms stagger</td></tr>
+        <tr><td>Work hover</td><td>Thumb pushes in 6%, the clipped-corner frame draws on in orange, title slides up.</td><td class="ease">.6s</td></tr>
+        <tr><td>Page change</td><td>Black dip with a 1-frame white line through the middle.</td><td class="ease">.5s</td></tr>
+      </table></div></div>
+      <div class="blk"><h3>Retro, where it lives</h3><ul>
+        <li><b>Kept:</b> power-on, REC tally and running timecode on the reel, the clipped-corner frame from the logo.</li>
+        <li><b>Moved:</b> scanlines and RGB split only inside the 0.5s page change and the power-on.</li>
+        <li><b>Cut:</b> the recurring glitch on the name, glow on body text, slice wipes.</li>
+        <li><b>Logo:</b> flat orange mark in the nav; extruded white-on-orange mark as the end card in the footer.</li>
+      </ul>
+      <h3 style="margin-top:22px">Work cards</h3>
+      <div class="cards">
+        <div class="card"><img src="media/hu-dancing.jpg" alt="Still from Make Sense: Dancing"><span class="t">Make Sense: Dancing<small>Comedy spot · 0:15</small></span></div>
+        <div class="card"><img src="media/mo-lofi.jpg" alt="Still from a motion graphics piece"><span class="t">Lo-fi beats<small>Animated loop · 8:00</small></span></div>
+        <div class="card"><img src="media/doc-lhc.jpg" alt="Still from a documentary"><span class="t">LHC Group<small>Employer brand · 2:41</small></span></div>
+      </div></div>
+    </div>
+    <div class="verdict"><div><b>Best for</b><span>The cleanest "this person is a pro" read. Least risk, fastest to build from today's code.</span></div><div><b>Watch for</b><span>Could feel like many studio sites. The logo frame and the timecode have to carry the personality.</span></div></div>
+  </div>
+</section>
+
+<!-- B -->
+<section class="seg b band" id="titles" data-seg>
+  <div class="wrap">
+    <div class="seghead">
+      <span class="ltr" aria-hidden="true">B</span>
+      <div><h2>Title Sequence</h2><p>The site plays like an opening title. Letterbox mattes frame every shot, a tall condensed face sets the credits, and an italic serif whispers the roles. Cinematic first, retro through film rather than TV.</p></div>
+      <button class="replay" type="button">Replay power-on</button>
+    </div>
+    <div class="mon"><div class="scr">
+      <div class="vid"><video src="media/reel-loop.mp4" poster="media/reel-poster.jpg" autoplay muted loop playsinline></video></div>
+      <div class="matte t"></div><div class="matte btm"></div>
+      <div class="mnav"><svg viewBox="0 0 530 253"><use href="#mgF" fill="currentColor"/></svg><span>Work</span><span>About</span><span class="sp">Start a project</span></div>
+      <div class="ttl"><h4><em>a film by</em>Matt Guidry</h4><div class="m">SCOPE 2.39 : 1<br>REEL 2026 · 0:59</div></div>
+    </div></div>
+    <p class="cap">Scroll: the mattes open from scope toward full frame, as if the projectionist widened the gate.</p>
+    <div class="specs">
+      <div class="blk"><h3>Palette</h3><div class="sw">
+        <div><i style="background:#0d0b0a"></i><span><b>#0D0B0A</b>Theatre black</span></div>
+        <div><i style="background:#000"></i><span><b>#000000</b>Matte</span></div>
+        <div><i style="background:#efe9e1"></i><span><b>#EFE9E1</b>Print white</span></div>
+        <div><i style="background:#fd4d22"></i><span><b>#FD4D22</b>Credit accent</span></div>
+      </div></div>
+      <div class="blk type"><h3>Type</h3><div class="big">Documentary</div><div class="ser">logo animation &amp; motion graphics</div><div class="bod">Inter Tight carries the paragraphs so the two title faces stay special.</div><div class="meta">Big Shoulders Display 900 caps · Instrument Serif italic · Inter Tight</div></div>
+      <div class="blk"><h3>Motion</h3><div class="scroll"><table>
+        <tr><th>Moment</th><th>Behaviour</th><th>Timing</th></tr>
+        <tr><td>Power-on</td><td>Projector gate: mattes meet in a slit, a light flicker, then they part to 2.39:1. The name tracks in from wide letter-spacing.</td><td class="ease">1.4s + 1.2s</td></tr>
+        <tr><td>Scroll</td><td>Lenis lerp .07 (heavier, filmic). Mattes scrub open; each category is a "scene" pinned for one screen while its title card changes.</td><td class="ease">scrubbed, pinned</td></tr>
+        <tr><td>About</td><td>Bio rolls like end credits: names in caps, roles in italic, at scroll speed.</td><td class="ease">scrubbed</td></tr>
+        <tr><td>Work hover</td><td>Card's own letterbox bars slide away to reveal full frame.</td><td class="ease">.8s ease-in-out</td></tr>
+        <tr><td>Page change</td><td>Hard cut to black, one frame of film-gate flicker.</td><td class="ease">.35s</td></tr>
+      </table></div></div>
+      <div class="blk"><h3>Retro, where it lives</h3><ul>
+        <li><b>Kept:</b> power-on (reimagined as a gate), timecode in the matte margin.</li>
+        <li><b>Swapped:</b> CRT scanlines for a very light film grain on the mattes only.</li>
+        <li><b>Cut:</b> glows, RGB split, mono body text.</li>
+        <li><b>Logo:</b> flat mark in print white; extruded mark in the closing "end card" with "A Matt Guidry production".</li>
+      </ul>
+      <h3 style="margin-top:22px">Work cards</h3>
+      <div class="cards">
+        <div class="card"><img src="media/hu-hastings.jpg" alt="Still from a human interest piece"><i class="bar u"></i><i class="bar d"></i><span class="t">Make Sense: Hastings<small>comedy spot</small></span></div>
+        <div class="card"><img src="media/doc-olivia.jpg" alt="Still from a documentary"><i class="bar u"></i><i class="bar d"></i><span class="t">Ridealong: Olivia<small>docu-style</small></span></div>
+        <div class="card"><img src="media/logo-josh.jpg" alt="Still from a series open"><i class="bar u"></i><i class="bar d"></i><span class="t">Jump in with Josh<small>series open</small></span></div>
+      </div></div>
+    </div>
+    <div class="verdict"><div><b>Best for</b><span>The most cinematic feeling. Strong for documentary work, and the pinned "scenes" give the page real pacing.</span></div><div><b>Watch for</b><span>Moves furthest from the arcade vibe; logo stings and comedy skits need the serif to stay playful, not precious.</span></div></div>
+  </div>
+</section>
+
+<!-- C -->
+<section class="seg c band" id="cabinet" data-seg>
+  <div class="wrap">
+    <div class="seghead">
+      <span class="ltr" aria-hidden="true">C</span>
+      <div><h2>Cabinet</h2><p>The evolution of today's site. Same Unbounded and mono, but the arcade lives in objects instead of filters: the logo's octagon as a bezel, the extruded mark as the hero, buttons with a pressable lip.</p></div>
+      <button class="replay" type="button">Replay power-on</button>
+    </div>
+    <div class="mon"><div class="scr">
+      <div class="mnav"><svg viewBox="0 0 530 253"><use href="#mgF" fill="currentColor"/></svg><span class="sc">1P · MATT GUIDRY</span><span class="sp">Work</span><span>About</span><span>Contact</span></div>
+      <div class="lft">
+        <svg viewBox="0 0 530 320" aria-hidden="true"><use class="mark-depth" href="#mgD" fill="#fd4d22"/><use class="mark-face" href="#mgF" fill="#eef0ff"/></svg>
+        <h4>Video &amp; animation</h4>
+        <p>Logo stings, documentary and motion graphics, made in Louisiana.</p>
+        <span class="btn">PRESS START ▸</span>
+      </div>
+      <div class="bez"><div class="glass"><video src="media/reel-loop.mp4" poster="media/reel-poster.jpg" autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover"></video></div></div>
+    </div></div>
+    <p class="cap">Scroll: the bezel swings from a three-quarter angle to face you. Hover the screen to see the only place scanlines are allowed.</p>
+    <div class="specs">
+      <div class="blk"><h3>Palette</h3><div class="sw">
+        <div><i style="background:#0a0a12"></i><span><b>#0A0A12</b>Cabinet black</span></div>
+        <div><i style="background:#171a2e"></i><span><b>#171A2E</b>Tube glow</span></div>
+        <div><i style="background:#eef0ff"></i><span><b>#EEF0FF</b>Phosphor white</span></div>
+        <div><i style="background:#fd4d22"></i><span><b>#FD4D22</b>Signal</span></div>
+        <div><i style="background:#8a2209"></i><span><b>#8A2209</b>Extrusion</span></div>
+      </div></div>
+      <div class="blk type"><h3>Type</h3><div class="big">Insert coin</div><div class="bod">JetBrains Mono stays for labels and short copy; paragraphs move to 16px with more leading so they read as text, not terminal.</div><div class="meta">Unbounded 800/500 · JetBrains Mono 400/700 (unchanged families)</div></div>
+      <div class="blk"><h3>Motion</h3><div class="scroll"><table>
+        <tr><th>Moment</th><th>Behaviour</th><th>Timing</th></tr>
+        <tr><td>Power-on</td><td>Attract mode: the mark's face pops, its extrusion drops in with a springy overshoot, the bezel glass ignites, copy steps in at 4 frames.</td><td class="ease">1.6s total</td></tr>
+        <tr><td>Scroll</td><td>Lenis lerp .1. Bezel rotates to face you; category headings snap in like level titles.</td><td class="ease">scrubbed</td></tr>
+        <tr><td>Work hover</td><td>Card lifts and grows an orange extrusion under it, the same depth as the logo.</td><td class="ease">.5s expo-out</td></tr>
+        <tr><td>Buttons</td><td>Pressable lip: 4px orange-brown base that collapses on press.</td><td class="ease">80ms</td></tr>
+        <tr><td>Page change</td><td>Channel flip: 3 frames of static, then the new page.</td><td class="ease">.3s</td></tr>
+      </table></div></div>
+      <div class="blk"><h3>Retro, where it lives</h3><ul>
+        <li><b>Kept:</b> Unbounded, mono labels, power-on, orange, the playful voice.</li>
+        <li><b>Moved:</b> scanlines and vignette only on hover inside a bezel.</li>
+        <li><b>Cut:</b> glitch loops, glow on text, RGB split on headings.</li>
+        <li><b>Logo:</b> the extruded mark is the hero image; every frame and card uses its octagon corner.</li>
+      </ul>
+      <h3 style="margin-top:22px">Work cards</h3>
+      <div class="cards">
+        <div class="cardw"><div class="card"><img src="media/logo-josh.jpg" alt="Still from a series open"><span class="t">JUMP IN WITH JOSH<small>Series open · 0:04</small></span></div></div>
+        <div class="cardw"><div class="card"><img src="media/mo-lofi.jpg" alt="Still from a motion graphics piece"><span class="t">LO-FI BEATS<small>Animated loop · 8:00</small></span></div></div>
+        <div class="cardw"><div class="card"><img src="media/hu-compliance.jpg" alt="Still from a human interest piece"><span class="t">COMPLIANCE'S MOST WANTED<small>Parody short · 2:59</small></span></div></div>
+      </div></div>
+    </div>
+    <div class="verdict"><div><b>Best for</b><span>Keeps what Matt asked for and what the client refs share, while fixing flatness with real objects and depth.</span></div><div><b>Watch for</b><span>Most personality, least "serious studio". Needs discipline so the bezel never crops the work.</span></div></div>
+  </div>
+</section>
+
+<!-- D -->
+<section class="seg d band" id="editbay" data-seg>
+  <div class="wrap">
+    <div class="seghead">
+      <span class="ltr" aria-hidden="true">D</span>
+      <div><h2>Edit Bay</h2><p>The wild card, and the only light one. The page is an edit timeline: your scroll is the playhead, sections are clips, thumbnails scrub on hover. Sharp, Swiss, and very clearly a working editor's site.</p></div>
+      <button class="replay" type="button">Replay power-on</button>
+    </div>
+    <div class="mon"><div class="scr">
+      <div class="mnav"><svg viewBox="0 0 530 253"><use href="#mgF" fill="currentColor"/></svg><span>Work</span><span>About</span><span class="sp">Start a project →</span></div>
+      <div><h4>Matt<br>Guidry</h4><p class="lede">Video and animation from Louisiana. Logo stings, documentary, motion graphics.</p></div>
+      <div class="vidw"><video src="media/reel-loop.mp4" poster="media/reel-poster.jpg" autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover"></video><span class="tc">V1 · 00:00:12:08</span></div>
+      <div class="tl"><div class="ph"></div><div class="ruler"></div><div class="track">
+        <div style="background-image:url(media/logo-josh.jpg)"></div><div style="background-image:url(media/doc-lhc.jpg)"></div><div style="background-image:url(media/mo-lofi.jpg)"></div><div style="background-image:url(media/logo-clearway.jpg)"></div><div style="background-image:url(media/hu-dancing.jpg)"></div>
+      </div></div>
+    </div></div>
+    <p class="cap">Scroll: the orange playhead travels the timeline with you. The same playhead sits under the nav on the real site.</p>
+    <div class="specs">
+      <div class="blk"><h3>Palette</h3><div class="sw">
+        <div><i style="background:#f4f4f2"></i><span><b>#F4F4F2</b>Paper</span></div>
+        <div><i style="background:#111"></i><span><b>#111111</b>Ink</span></div>
+        <div><i style="background:#fd4d22"></i><span><b>#FD4D22</b>Playhead</span></div>
+        <div><i style="background:#d9d8d4"></i><span><b>#D9D8D4</b>Track</span></div>
+        <div><i style="background:#0b0b0c"></i><span><b>#0B0B0C</b>Viewer (video wells stay dark)</span></div>
+      </div></div>
+      <div class="blk type"><h3>Type</h3><div class="big">Matt Guidry</div><div class="bod">Geist throughout, tight and heavy for display, airy for text. Geist Mono only for timecode and clip names.</div><div class="meta">Geist 800 / 400 · Geist Mono 400</div></div>
+      <div class="blk"><h3>Motion</h3><div class="scroll"><table>
+        <tr><th>Moment</th><th>Behaviour</th><th>Timing</th></tr>
+        <tr><td>Power-on</td><td>Light-set version: a white line on grey develops into the page like a print, then the playhead sweeps in.</td><td class="ease">1.3s + 1.3s</td></tr>
+        <tr><td>Scroll</td><td>Lenis lerp .1. A global playhead under the nav tracks progress; section headers snap like clip boundaries.</td><td class="ease">scrubbed</td></tr>
+        <tr><td>Work hover</td><td>Move across a thumbnail to scrub its frames; a thin orange bar shows where you are.</td><td class="ease">live</td></tr>
+        <tr><td>Open project</td><td>Thumbnail grows into the viewer (shared-element transition).</td><td class="ease">.7s expo-out</td></tr>
+        <tr><td>Page change</td><td>Ripple-delete: the page slides left, the next slides in.</td><td class="ease">.6s</td></tr>
+      </table></div></div>
+      <div class="blk"><h3>Retro, where it lives</h3><ul>
+        <li><b>Kept:</b> power-on, timecode, the VHS-era "V1" track labels.</li>
+        <li><b>Swapped:</b> the CRT look for the editing suite; retro is a tool, not a texture.</li>
+        <li><b>Cut:</b> dark ground, glow, scanlines, glitch.</li>
+        <li><b>Logo:</b> flat mark in ink; the orange-face, black-block variant Matt supplied for light grounds in the footer.</li>
+      </ul>
+      <h3 style="margin-top:22px">Work cards · move across them</h3>
+      <div class="cards">
+        <div class="card" data-scrub><img src="media/doc-olivia.jpg" alt="Still from a documentary"><span class="t">Ridealong: Olivia<small>DOC_OLIVIA · 4:17</small></span><span class="scrub"><i></i></span></div>
+        <div class="card" data-scrub><img src="media/mo-numbers.jpg" alt="Still from a motion graphics piece"><span class="t">2024 Year in Review<small>MO_NUMBERS · 1:16</small></span><span class="scrub"><i></i></span></div>
+        <div class="card" data-scrub><img src="media/hu-hastings.jpg" alt="Still from a human interest piece"><span class="t">Make Sense: Hastings<small>HU_HASTINGS · 0:15</small></span><span class="scrub"><i></i></span></div>
+      </div></div>
+    </div>
+    <div class="verdict"><div><b>Best for</b><span>Instantly different from every dark reel site; tells clients Matt edits, not just animates. Strongest idea.</span></div><div><b>Watch for</b><span>A big jump from what Matt picked; the arcade vibe is weakest. Could be the light mode of A rather than its own site.</span></div></div>
+  </div>
+</section>
+
+<section class="band" id="compare">
+  <div class="wrap">
+    <h2 style="font-size:clamp(30px,4vw,44px);margin-bottom:24px;font-weight:600">Side by side: C is the safest yes, B the most cinematic, D the boldest</h2>
+    <div class="scroll"><table class="cmp">
+      <tr><th>Direction</th><th>Cinematic</th><th>Retro kept</th><th>Change from today</th><th>Build effort</th><th>Logo role</th></tr>
+      <tr><td>A · Broadcast</td><td class="dots">●●●●○</td><td class="dots">●●○○○</td><td>Medium</td><td>About 1 week</td><td>Frame + end card</td></tr>
+      <tr><td>B · Title Sequence</td><td class="dots">●●●●●</td><td class="dots">●○○○○</td><td>Large</td><td>About 1.5 weeks</td><td>Credit + end card</td></tr>
+      <tr><td>C · Cabinet</td><td class="dots">●●●○○</td><td class="dots">●●●●○</td><td>Small</td><td>About 4 days</td><td>The hero object</td></tr>
+      <tr><td>D · Edit Bay</td><td class="dots">●●●○○</td><td class="dots">●●○○○</td><td>Large</td><td>About 1.5 weeks</td><td>Ink stamp</td></tr>
+    </table></div>
+    <p style="color:var(--dim);font-size:14px;margin-top:10px">Build estimates assume the current Next.js site, its content files and Lenis are kept; GSAP ScrollTrigger is the one new dependency.</p>
+    <div class="next">
+      <div><b>Pick one</b><span>Round 2 takes it to a full home page at real size: nav, hero, work, about, contact, footer, on desktop and phone.</span></div>
+      <div><b>Or mix</b><span>A common good mix: A's full-bleed hero and power-on, C's extruded cards and buttons, B's pinned category scenes.</span></div>
+      <div><b>Tell me what to kill</b><span>Anything that made you wince is as useful as a pick. Round 2 can drop or push any single idea here.</span></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <svg viewBox="0 0 530 320" aria-hidden="true"><use href="#mgD" fill="#fd4d22"/><use href="#mgF" fill="#ecebe7"/></svg>
+  <span>Matt Guidry · redesign round 1 · footage and stills are Matt's own work from the current site.</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script>
+{
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let lenis = null;
+  if (!reduce && typeof Lenis === "function") {
+    lenis = new Lenis({ lerp: 0.085, anchors: { offset: -72 } });
+  }
+  const segs = [...document.querySelectorAll("[data-seg]")];
+  const tick = (t) => {
+    if (lenis) lenis.raf(t);
+    const vh = innerHeight;
+    for (const s of segs) {
+      const m = s.querySelector(".mon");
+      const r = m.getBoundingClientRect();
+      // 0 when the monitor's top enters the bottom of the screen, 1 when it reaches 15% from the top
+      const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.85)));
+      s.style.setProperty("--p", p.toFixed(3));
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
+  const play = (scr) => {
+    scr.classList.remove("on");
+    void scr.offsetWidth;
+    scr.classList.add("on");
+  };
+  for (const s of segs) {
+    const scr = s.querySelector(".scr");
+    s.querySelector(".replay").addEventListener("click", () => play(scr));
+    if (!reduce) {
+      const io = new IntersectionObserver((es) => {
+        if (es[0].isIntersecting) { play(scr); io.disconnect(); }
+      }, { threshold: 0.45 });
+      io.observe(scr);
+    }
+  }
+
+  for (const c of document.querySelectorAll("[data-scrub]")) {
+    const img = c.querySelector("img");
+    c.addEventListener("pointermove", (e) => {
+      const r = c.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      c.style.setProperty("--x", (x * 100).toFixed(1) + "%");
+      img.style.objectPosition = (x * 100).toFixed(1) + "% 50%";
+      img.style.transform = "scale(1.12)";
+    });
+    c.addEventListener("pointerleave", () => {
+      c.style.setProperty("--x", "0%");
+      img.style.objectPosition = "";
+      img.style.transform = "";
+    });
+  }
+}
+</script>
+</body>
+</html>

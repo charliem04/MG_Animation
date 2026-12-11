@@ -19,7 +19,7 @@ import { categories, vimeoEmbed, type Project } from "@/content/work";
 import { VideoLightbox, type LightboxItem } from "./VideoLightbox";
 import { WorkCarousel } from "./WorkCarousel";
 import { client } from "@/client.config";
-import { workCopy, workSrcSet } from "@/lib/img";
+import { workSrcSet } from "@/lib/img";
 
 /** Card width: one per row on phones, two on tablets, three after. */
 const CARD_SIZES = "(max-width: 520px) 100vw, (max-width: 820px) 50vw, 33vw";
@@ -68,12 +68,16 @@ function ProjectCard({ p, onOpen }: { p: Project; onOpen: (p: Project, thumb: HT
       onClick={(e) => onOpen(p, e.currentTarget.querySelector<HTMLElement>(".sg-thumb"))}
       aria-label={`Play ${p.title}, ${p.label}, ${p.runtime}`}
     >
-      <span className="sg-thumb sg-scan">
+      <span className="sg-thumb">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {/* For image search. Screen readers hear the button's label instead. */}
         <img src={p.thumb} srcSet={workSrcSet(p.thumb)} sizes={CARD_SIZES} alt={`Still from ${p.title} (${p.label.toLowerCase()} by ${client.businessName})`} loading={first ? "eager" : "lazy"} decoding={first ? "sync" : "async"} {...(first ? HIGH_PRIORITY : {})} width={640} height={360} />
-        <span className="sg-split sg-split-r" style={{ backgroundImage: `url(${workCopy(p.thumb)})` }} aria-hidden="true" />
-        <span className="sg-split sg-split-b" style={{ backgroundImage: `url(${workCopy(p.thumb)})` }} aria-hidden="true" />
+        <span className="sg-ls" aria-hidden="true">
+          <b>{p.title}</b>
+          <small>
+            {p.label} · {p.runtime}
+          </small>
+        </span>
         <span className="sg-tag sg-tag-fmt">{p.format}</span>
         <span className="sg-tag sg-tag-rt">{p.runtime}</span>
       </span>
