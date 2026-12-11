@@ -26,7 +26,7 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { PageTransition } from "@/components/PageTransition";
 import { SiteNav, SiteFooter, SplitFilters } from "@/components/signal/SiteChrome";
 import { SignalMotion } from "@/components/signal/SignalMotion";
-import { BrandMark } from "@/components/signal/BrandMark";
+import { DEPTH, FACE } from "@/components/signal/BrandMark";
 
 // Site-level metadata. Individual pages override title/description via
 // their own `metadata` export, built from lib/meta.ts.
@@ -52,9 +52,10 @@ export const metadata: Metadata = {
  * the finished page would flash up first.
  *
  * The power-on (styles in globals.css, under MOTION): Matt's extruded
- * MG mark appears big on black, the reel's frame opens behind it like
- * a tube warming up, and the mark flies up into the nav to become the
- * nav logo (the same white-and-orange mark). About 3.6s.
+ * MG mark unrolls big on black, both layers at once; an orange scan
+ * line traces up it; the reel's frame opens behind it like a tube
+ * warming up, and the mark flies up into the nav to become the nav
+ * logo (the same white-and-orange mark). About 3.6s.
  *
  * Plays once per visit and never under reduced motion. Any wheel,
  * touch or key skips straight to the finished page. If this script
@@ -140,7 +141,27 @@ export default function RootLayout({
         </div>
         {/* The power-on's ident (POWER_ON above). Hidden unless it plays. */}
         <div id="sg-ident" aria-hidden="true" suppressHydrationWarning>
-          <BrandMark variant="extruded" />
+          {/* The extruded mark, plus the scan line that traces up it,
+              clipped to the mark's outline. */}
+          <svg viewBox="0 0 530 320" focusable="false">
+            <defs>
+              <clipPath id="sg-ident-clip">
+                <path d={DEPTH} />
+                <path d={FACE} />
+              </clipPath>
+              <linearGradient id="sg-ident-scan-g" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#fff2ec" />
+                <stop offset="0.06" stopColor="#ff8c64" />
+                <stop offset="0.3" stopColor="#fd4d22" stopOpacity="0.75" />
+                <stop offset="1" stopColor="#fd4d22" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path className="mark-depth" fill="var(--signal)" d={DEPTH} />
+            <path className="mark-face" fill="#fff" d={FACE} />
+            <g clipPath="url(#sg-ident-clip)">
+              <rect className="sg-ident-scan" x="0" y="320" width="530" height="70" fill="url(#sg-ident-scan-g)" />
+            </g>
+          </svg>
         </div>
         <script dangerouslySetInnerHTML={{ __html: AIM_IDENT }} />
         <SignalMotion />

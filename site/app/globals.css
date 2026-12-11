@@ -389,20 +389,6 @@ html {
   transition: transform 460ms var(--ease-out), opacity 200ms;
 }
 
-/* Scroll progress: a thin orange line along the nav bar's bottom edge,
-   sitting over its border. NavScrollState scales it with the scroll. */
-.sg-progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--signal);
-  box-shadow: 0 0 calc(var(--fx) * 8px) rgba(255, 77, 31, 0.6);
-  transform: scaleX(0);
-  transform-origin: left center;
-  pointer-events: none;
-}
 .sg-nav-right {
   display: flex;
   align-items: center;
@@ -676,9 +662,27 @@ html {
   inset: var(--it) var(--in) var(--in);
   z-index: 1;
   overflow: hidden;
-  container-type: inline-size;
+  container-type: size;
   background: #000;
   clip-path: var(--oct);
+}
+/* The HD stream from Vimeo, sized to cover the frame like the loop
+   under it, and shown only once it is playing (ReelHero sets data-on). */
+.sg-hf-hd {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 177.78cqh);
+  height: max(100cqh, 56.25cqw);
+  border: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+}
+/* Fades in; hides at once, so the jump past the title card never shows. */
+.sg-hf-hd[data-on] {
+  opacity: 1;
+  transition: opacity 400ms var(--ease-out);
 }
 .sg-hf-frame video {
   position: absolute;
@@ -1946,7 +1950,8 @@ textarea.sg-input {
    components/signal/SignalMotion.tsx. With no JS nothing is hidden. */
 /* The power-on (started by POWER_ON in app/layout.tsx, which adds
    .sg-boot to <html> once per visit). Matt's extruded mark appears big
-   on black with its depth springing out; at 1.2s the reel's frame
+   on black (both layers unrolling together) and an orange scan line
+   traces up it; at 1.2s the reel's frame
    tube-opens behind it (a dot, a fringed line, then the picture); the
    mark flies up into the nav, where the same white-and-orange mark is
    the logo, and the real nav logo takes over as it lands. AIM_IDENT in
@@ -1981,10 +1986,30 @@ textarea.sg-input {
   transform-origin: 0 0;
   animation: sg-ident 2.6s var(--ease-tube) both;
 }
-#sg-ident .mark-depth {
-  transform-box: fill-box;
+/* Both layers unroll together from the top with the spring, then the
+   scan line rises through the whole mark (bright edge leading, orange
+   trail behind), all before the flight starts at 1.35s. */
+#sg-ident .mark-depth,
+#sg-ident .mark-face {
+  transform-box: view-box;
   transform-origin: 50% 0;
-  animation: sg-depth-in 0.6s 0.3s var(--ease-spring) both;
+  animation: sg-depth-in 0.6s 0.15s var(--ease-spring) both;
+}
+#sg-ident .sg-ident-scan {
+  animation: sg-ident-scan 0.55s 0.78s cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+@keyframes sg-ident-scan {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-400px);
+    opacity: 0;
+  }
 }
 @keyframes sg-ident {
   0% {

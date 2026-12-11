@@ -12,10 +12,9 @@ import { BrandMark } from "./BrandMark";
  * button that dials Matt's phone. Clear over the hero, a blurred bar
  * once you scroll.
  *
- * NavScrollState runs the scroll-driven parts: the thin orange
- * progress bar along the bottom edge, the link for the section on
- * screen, and the orange needle that slides under the link you point
- * at and settles on that section.
+ * NavScrollState runs the scroll-driven parts: the link for the
+ * section on screen, and the orange needle that slides under the link
+ * you point at and settles on that section.
  *
  * On phones it's one slim row (name, Call now, Menu) and the anchors
  * fold into a panel the Menu button opens (NavMenuButton).

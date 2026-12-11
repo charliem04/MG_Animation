@@ -3,8 +3,6 @@
 /**
  * The things that follow the scroll, all in the nav bar:
  *
- *  · the thin orange progress bar along the bar's bottom edge, which
- *    fills left to right as you move down the page;
  *  · which section link is lit. The link for the section you're in
  *    gets aria-current="location" (styled in globals.css);
  *  · the needle, a short orange line that slides under the link you
@@ -27,7 +25,6 @@
 import { useEffect, useRef } from "react";
 
 export function NavScrollState() {
-  const bar = useRef<HTMLSpanElement>(null);
   const needle = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -43,7 +40,7 @@ export function NavScrollState() {
     let going: HTMLAnchorElement | null = null;
     let settle = 0;
     let giveUp = 0;
-    const header = bar.current?.closest<HTMLElement>(".sg-navbar") ?? null;
+    const header = needle.current?.closest<HTMLElement>(".sg-navbar") ?? null;
 
     // Measured against the header, so it follows the links wherever
     // the bar lays them out. Hidden when no link is on show.
@@ -89,12 +86,20 @@ export function NavScrollState() {
       placeNeedle();
     };
     const enter = (e: Event) => {
+      clearTimeout(back);
       hovered = e.currentTarget as HTMLAnchorElement;
       placeNeedle();
     };
+    // Leaving a link, the needle waits a moment before going back to
+    // the lit one, so sweeping across the links (or off them and back)
+    // doesn't snap it home and out again.
+    let back = 0;
     const leave = () => {
-      hovered = null;
-      placeNeedle();
+      clearTimeout(back);
+      back = window.setTimeout(() => {
+        hovered = null;
+        placeNeedle();
+      }, 550);
     };
     links.forEach((a) => {
       a.addEventListener("pointerenter", enter);
@@ -112,10 +117,6 @@ export function NavScrollState() {
       const reel = document.querySelector(".sg-hf");
       const past = reel ? reel.getBoundingClientRect().bottom <= (header?.offsetHeight ?? 64) : y > 8;
       header?.toggleAttribute("data-scrolled", past);
-      if (bar.current) {
-        const p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
-        bar.current.style.transform = `scaleX(${p})`;
-      }
 
       let next: HTMLAnchorElement | null = null;
       if (targets.length) {
@@ -148,6 +149,7 @@ export function NavScrollState() {
       cancelAnimationFrame(frame);
       clearTimeout(settle);
       clearTimeout(giveUp);
+      clearTimeout(back);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       ro.disconnect();
@@ -163,7 +165,6 @@ export function NavScrollState() {
   return (
     <>
       <span ref={needle} className="sg-needle" aria-hidden="true" />
-      <span ref={bar} className="sg-progress" aria-hidden="true" />
     </>
   );
 }
