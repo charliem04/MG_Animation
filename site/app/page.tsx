@@ -1,5 +1,4 @@
 import { ReelHero } from "@/components/signal/ReelHero";
-import { Ticker } from "@/components/signal/Ticker";
 import { WorkSections } from "@/components/signal/WorkSections";
 import { AboutSection } from "@/components/signal/AboutSection";
 import { SignalContact } from "@/components/signal/SignalContact";
@@ -13,7 +12,8 @@ import { VideoJsonLd } from "@/components/VideoJsonLd";
  *  documentary and motion graphics, and get people to call or send a
  *  brief. The order is fixed by the design system:
  *
- *    nav → hero (name + meta, then the reel full width) → ticker →
+ *    nav → hero (the reel, pinned, shrinking to a locked frame, with
+ *    the name and the crawl inside it) → intro line and buttons →
  *    category sections → about → contact → footer
  *
  *  Nav and footer live in app/layout.tsx. Everything editable is in
@@ -27,7 +27,6 @@ export default function Home() {
     <>
       <VideoJsonLd />
       <ReelHero />
-      <Ticker />
       <WorkSections />
       <AboutSection />
       <SignalContact />

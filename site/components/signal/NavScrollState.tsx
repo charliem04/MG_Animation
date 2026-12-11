@@ -71,7 +71,11 @@ export function NavScrollState() {
       const doc = document.documentElement;
       const max = doc.scrollHeight - window.innerHeight;
       const y = window.scrollY;
-      header?.toggleAttribute("data-scrolled", y > 8);
+      // Clear over the reel until it has scrolled away under the nav;
+      // on pages without it, as soon as the page moves.
+      const reel = document.querySelector(".sg-hf");
+      const past = reel ? reel.getBoundingClientRect().bottom <= (header?.offsetHeight ?? 64) : y > 8;
+      header?.toggleAttribute("data-scrolled", past);
       if (bar.current) {
         const p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
         bar.current.style.transform = `scaleX(${p})`;

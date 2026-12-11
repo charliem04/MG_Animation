@@ -1,14 +1,21 @@
 import type { Metadata } from "next";
 /*
- * Signal's two families (Unbounded, JetBrains Mono), self-hosted via Fontsource so font-src stays
- * 'self' in scripts/csp.mjs. Only the weights the design uses.
+ * The final system's four families, self-hosted via Fontsource so
+ * font-src stays 'self' in scripts/csp.mjs. Only the weights it uses:
+ *   Archivo (variable, width 62 to 125%): the name, supers, headings
+ *   Inter Tight: everything you read
+ *   Instrument Serif italic: roles
+ *   Geist Mono: timecode and labels
  * Swap these AND the --font-* stacks in app/globals.css together;
- * scripts/fonts.mjs preloads Unbounded 800 (the hero name).
+ * scripts/fonts.mjs preloads Archivo (the hero name).
  */
-import "@fontsource/unbounded/latin-500.css";
-import "@fontsource/unbounded/latin-800.css";
-import "@fontsource/jetbrains-mono/latin-400.css";
-import "@fontsource/jetbrains-mono/latin-700.css";
+import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource/inter-tight/latin-400.css";
+import "@fontsource/inter-tight/latin-500.css";
+import "@fontsource/inter-tight/latin-600.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource/geist-mono/latin-400.css";
+import "@fontsource/geist-mono/latin-500.css";
 import "./globals.css";
 import { client } from "@/client.config";
 import { JsonLd } from "@/components/JsonLd";
@@ -19,6 +26,7 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { PageTransition } from "@/components/PageTransition";
 import { SiteNav, SiteFooter, SplitFilters } from "@/components/signal/SiteChrome";
 import { SignalMotion } from "@/components/signal/SignalMotion";
+import { BrandMark } from "@/components/signal/BrandMark";
 
 // Site-level metadata. Individual pages override title/description via
 // their own `metadata` export, built from lib/meta.ts.
@@ -40,18 +48,32 @@ export const metadata: Metadata = {
 /**
  * Starts the power-on before the first frame is drawn. It runs in
  * <head>, ahead of the page, so the browser's very first paint is
- * already the 1px line; started from React instead, the finished page
- * flashes up first and then snaps to the line.
+ * already the black screen with the mark; started from React instead,
+ * the finished page would flash up first.
  *
- * Plays once per visit and never under reduced motion. Removing the
- * class when the animation ends puts #sg-screen back to normal (an
- * element with a transform animation traps position: fixed children).
- * If this script doesn't run, nothing is hidden: the page just shows.
+ * The power-on (styles in globals.css, under MOTION): Matt's extruded
+ * MG mark appears big on black, the reel's frame opens behind it like
+ * a tube warming up, and the mark flies up into the nav, flattening
+ * and turning orange as it lands, to become the nav logo. About 3.6s.
+ *
+ * Plays once per visit and never under reduced motion. Any wheel,
+ * touch or key skips straight to the finished page. If this script
+ * doesn't run, nothing is hidden: the page just shows.
  *
  * It also marks <html> with "js", which the phone menu uses to fold the
  * nav links away only when the Menu button can open them again.
  */
-const POWER_ON = `(function(){var d=document.documentElement,seen=false;d.classList.add("js");try{seen=!!sessionStorage.getItem("sg-powered");sessionStorage.setItem("sg-powered","1")}catch(e){}if(seen||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("sg-boot");document.addEventListener("animationend",function f(e){if(e.animationName!=="sg-power")return;d.classList.remove("sg-boot");document.removeEventListener("animationend",f)})})();`;
+const POWER_ON = `(function(){var d=document.documentElement,seen=false;d.classList.add("js");try{seen=!!sessionStorage.getItem("sg-powered");sessionStorage.setItem("sg-powered","1")}catch(e){}if(seen||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("sg-boot");var t,ev=["wheel","touchstart","keydown","pointerdown"];function end(){clearTimeout(t);d.classList.remove("sg-boot");ev.forEach(function(e){removeEventListener(e,end,true)})}t=setTimeout(end,3800);ev.forEach(function(e){addEventListener(e,end,{capture:true,passive:true})})})();`;
+
+/**
+ * Aims the ident at the nav logo. Runs as the HTML is parsed, right
+ * after the nav and the ident are in the page (and after the
+ * stylesheet, which inline scripts wait for), so the flight's numbers
+ * are set before the first paint. The ident is drawn at the logo's own
+ * spot and size; these say how far to push it to the middle of the
+ * screen and how much to blow it up, and the animation brings it home.
+ */
+const AIM_IDENT = `(function(){if(!document.documentElement.classList.contains("sg-boot"))return;var l=document.querySelector(".sg-nav-logo"),m=document.getElementById("sg-ident");if(!l||!m)return;var r=l.getBoundingClientRect();if(!r.width)return;var W=innerWidth,H=innerHeight,b=Math.min(Math.max(150,W*.26),440),h=b*320/530,s=m.style;s.setProperty("--ix",r.left+"px");s.setProperty("--iy",r.top+"px");s.setProperty("--iw",r.width+"px");s.setProperty("--s",b/r.width);s.setProperty("--s0",b*1.1/r.width);s.setProperty("--dx",(W-b)/2-r.left+"px");s.setProperty("--dy",(H-h)/2-r.top+"px");s.setProperty("--dx0",(W-b*1.1)/2-r.left+"px");s.setProperty("--dy0",(H-h*1.1)/2-r.top+"px")})();`;
 
 /**
  * The chrome lives here, not on the home page — every route gets the
@@ -111,12 +133,16 @@ export default function RootLayout({
         {/* Renders nothing until the first client-side navigation. */}
         <PageTransition />
         <SplitFilters />
-        {/* #sg-screen is what powers on once per visit (POWER_ON above). */}
         <div id="sg-screen">
           <SiteNav />
           <main>{children}</main>
           <SiteFooter />
         </div>
+        {/* The power-on's ident (POWER_ON above). Hidden unless it plays. */}
+        <div id="sg-ident" aria-hidden="true" suppressHydrationWarning>
+          <BrandMark variant="extruded" />
+        </div>
+        <script dangerouslySetInnerHTML={{ __html: AIM_IDENT }} />
         <SignalMotion />
         <CookieConsent />
         <Analytics />
