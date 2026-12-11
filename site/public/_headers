@@ -6,6 +6,11 @@
   X-Content-Type-Options: nosniff
   # Send the origin to other sites, the full path only to ourselves.
   Referrer-Policy: strict-origin-when-cross-origin
+  # Keep this site in its own browsing context group: a page it opens,
+  # or a page that opened it, can't reach back into it. Nothing here
+  # needs a cross-origin opener (the reel player is an iframe, not a
+  # popup), so same-origin costs nothing.
+  Cross-Origin-Opener-Policy: same-origin
   # Nothing here should ever be framed by anyone else. The CSP that
   # scripts/csp.mjs generates carries frame-ancestors too; this stays as
   # the older-browser equivalent. Two Content-Security-Policy headers on

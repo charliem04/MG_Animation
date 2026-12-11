@@ -46,21 +46,7 @@ function usePerView(): number {
   return per;
 }
 
-/**
- * The first card of the first section. On a phone it is the largest
- * thing on the first screen (Lighthouse's LCP element), so it loads at
- * once and ahead of everything else instead of lazily.
- */
-const FIRST = categories[0]?.projects[0];
-
-/**
- * Lowercase on purpose: React 18 doesn't know fetchPriority and warns,
- * but passes a lowercase attribute straight through to the <img>.
- */
-const HIGH_PRIORITY = { fetchpriority: "high" } as Record<string, string>;
-
 function ProjectCard({ p, onOpen }: { p: Project; onOpen: (p: Project, thumb: HTMLElement | null) => void }) {
-  const first = p === FIRST;
   return (
     <button
       type="button"
@@ -71,7 +57,7 @@ function ProjectCard({ p, onOpen }: { p: Project; onOpen: (p: Project, thumb: HT
       <span className="sg-thumb">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {/* For image search. Screen readers hear the button's label instead. */}
-        <img src={p.thumb} srcSet={workSrcSet(p.thumb)} sizes={CARD_SIZES} alt={`Still from ${p.title} (${p.label.toLowerCase()} by ${client.businessName})`} loading={first ? "eager" : "lazy"} decoding={first ? "sync" : "async"} {...(first ? HIGH_PRIORITY : {})} width={640} height={360} />
+        <img src={p.thumb} srcSet={workSrcSet(p.thumb)} sizes={CARD_SIZES} alt={`Still from ${p.title} (${p.label.toLowerCase()} by ${client.businessName})`} loading="lazy" decoding="async" width={640} height={360} />
         <span className="sg-ls" aria-hidden="true">
           <b>{p.title}</b>
           <small>

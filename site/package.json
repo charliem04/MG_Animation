@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/images.mjs && next build && node scripts/csp.mjs && node scripts/fonts.mjs && node scripts/seo.mjs && node scripts/routes.mjs --check && node scripts/harden.mjs",
+    "build": "node scripts/images.mjs && next build && node scripts/inline-css.mjs && node scripts/csp.mjs && node scripts/fonts.mjs && node scripts/seo.mjs && node scripts/routes.mjs --check && node scripts/harden.mjs",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
