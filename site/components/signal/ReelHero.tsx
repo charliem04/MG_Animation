@@ -12,7 +12,7 @@
  * Inside the frame sits the broadcast package: the name keyed in as a
  * super (REC chip with a running timecode, an orange bar, the
  * condensed name, the role in italic serif) and a news crawl of what
- * Matt makes. The crawl pauses on hover and stops after three passes.
+ * Matt makes. The crawl runs left to right nonstop and pauses on hover.
  * Clicking the picture opens the full reel with sound.
  *
  * On the first visit the power-on (app/layout.tsx) opens the frame and

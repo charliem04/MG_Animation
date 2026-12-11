@@ -333,8 +333,41 @@ html {
   transition: color var(--duration-fast) var(--ease-out);
 }
 .sg-nav-links a:hover,
-.sg-nav-links a[aria-current] {
+.sg-nav-links a[aria-current],
+.sg-nav-links a[data-going] {
   color: var(--ink-hex);
+}
+/* While a click's scroll glides past other sections, only the link
+   you clicked is lit. */
+.sg-nav-links:has(a[data-going]) a[aria-current]:not([data-going]):not(:hover) {
+  color: var(--ink-dim);
+}
+/* Clear over the reel: brighter links with a soft shadow, and a
+   smoked Call button, so the bar reads over any footage. */
+.sg-navbar:not([data-scrolled]):not([data-menu-open]) .sg-nav-links a {
+  color: rgba(243, 241, 236, 0.86);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+}
+.sg-navbar:not([data-scrolled]):not([data-menu-open]) .sg-nav-links a:hover,
+.sg-navbar:not([data-scrolled]):not([data-menu-open]) .sg-nav-links a[aria-current] {
+  color: #fff;
+}
+.sg-navbar:not([data-scrolled]):not([data-menu-open]) .sg-nav-name {
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+}
+.sg-navbar:not([data-scrolled]):not([data-menu-open]) .sg-nav-call {
+  background: rgba(6, 6, 7, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(243, 241, 236, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.sg-navbar:not([data-scrolled]):not([data-menu-open]) .sg-nav-call:hover {
+  box-shadow: inset 0 0 0 1px var(--signal);
+}
+.sg-navbar:not([data-scrolled]):not([data-menu-open]) .sg-menu-btn {
+  background: rgba(6, 6, 7, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 .sg-nav-links a:focus-visible {
   outline: 2px solid var(--ice);
@@ -601,7 +634,8 @@ html {
    Inside the frame, the broadcast package: the name keyed in as a
    super (REC chip with the running timecode, an orange bar, the
    condensed name, the role in italic serif) and a news crawl of what
-   Matt makes along the bottom.
+   Matt makes along the bottom, running left to right nonstop (it
+   pauses while you hover it).
 
    ReelHero.tsx writes --p, 0 → 1 across the pinned run. Without
    JavaScript --p stays 0: a full-bleed reel that scrolls away. */
@@ -663,7 +697,7 @@ html {
   background:
     linear-gradient(90deg, rgba(0, 0, 0, 0.62), transparent 58%),
     linear-gradient(0deg, rgba(0, 0, 0, 0.66), transparent 48%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.45), transparent calc(var(--navh) + 40px));
+    linear-gradient(180deg, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.28) var(--navh), transparent calc(var(--navh) + 72px));
 }
 /* The whole picture opens the full reel; the chip says so. */
 .sg-hf-play {
@@ -812,7 +846,7 @@ html {
   display: flex;
   flex: none;
   white-space: nowrap;
-  animation: sg-crawl 36s linear 3 forwards;
+  animation: sg-crawl 36s linear infinite;
 }
 .sg-hf-run span {
   flex: none;
@@ -828,9 +862,14 @@ html {
 .sg-hf-crawl:hover .sg-hf-run {
   animation-play-state: paused;
 }
+/* Left to right: the run starts shifted back by one pass and slides
+   forward to where it began, then loops without a seam. */
 @keyframes sg-crawl {
-  to {
+  from {
     transform: translateX(-50%);
+  }
+  to {
+    transform: none;
   }
 }
 
@@ -1899,8 +1938,9 @@ textarea.sg-input {
 }
 
 /* ══ MOTION ══════════════════════════════════════════════════════════
-   Power-on once per visit; sections wipe in left to right as they come
-   up the screen, their headings rising into place. The power-on is
+   Power-on once per visit; sections slice-wipe in behind a glowing
+   scan line as they come up the screen, their headings glitching as
+   the line passes. The power-on is
    switched on by a tiny script in <head> (app/layout.tsx) so it starts
    on the first frame; the wipes are armed by
    components/signal/SignalMotion.tsx. With no JS nothing is hidden. */
@@ -2005,9 +2045,12 @@ textarea.sg-input {
     filter: none;
   }
 }
-/* Wipe. A section enters by being uncovered left to right over about
-   a second, the editor's wipe, and its heading rises into place. The
-   clip only exists while it plays, so it
+/* Slice wipe. A section enters by being uncovered left to right over
+   about a second, with a glowing orange scan line riding the leading
+   edge and a soft trail behind it; the heading glitches (an orange/blue
+   split) as the line passes it. These keep their own glow values: the
+   scan line is the one effect that survives --fx being 0. The clip
+   only exists while it plays, so it
    never trims glows or focus rings afterwards. */
 [data-wipe] {
   --wipe-time: 1000ms;
@@ -2028,13 +2071,68 @@ textarea.sg-input {
     clip-path: inset(0 0 0 0);
   }
 }
-[data-wipe].sg-in h2 {
-  animation: sg-rise 0.85s var(--ease-out) 0.18s backwards;
+[data-wipe].sg-in::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: clamp(60px, 12vw, 160px);
+  z-index: 10;
+  pointer-events: none;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(253, 77, 34, 0.16) 70%,
+    rgba(255, 140, 100, 0.9) calc(100% - 3px),
+    #fff2ec 100%
+  );
+  box-shadow: 4px 0 16px rgba(253, 77, 34, 0.7);
+  animation: sg-wipe-edge var(--wipe-time) var(--wipe-ease) forwards;
 }
-@keyframes sg-rise {
-  from {
+@keyframes sg-wipe-edge {
+  0% {
+    left: 0;
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
     opacity: 0;
-    transform: translateY(0.4em);
+  }
+}
+[data-wipe].sg-in h2 {
+  animation: sg-glitch 420ms steps(1) 220ms backwards;
+}
+/* About's heading sits in the right column, which the line only
+   reaches ~440ms in; glitch then, or it plays while still covered. */
+@media (min-width: 821px) {
+  .sg-about.sg-in h2 {
+    animation-delay: 460ms;
+  }
+}
+@keyframes sg-glitch {
+  0% {
+    transform: translate(4px, -2px);
+    text-shadow: -5px 0 rgba(255, 77, 31, 0.95), 5px 0 rgba(111, 155, 255, 0.95);
+  }
+  20% {
+    transform: translate(-4px, 2px);
+    text-shadow: 5px 0 rgba(255, 77, 31, 0.95), -5px 0 rgba(111, 155, 255, 0.95);
+  }
+  40% {
+    transform: translate(2px, 1px);
+    text-shadow: -3px 0 rgba(255, 77, 31, 0.9), 3px 0 rgba(111, 155, 255, 0.9);
+  }
+  60% {
+    transform: translate(-1px, 0);
+    text-shadow: 2px 0 rgba(255, 77, 31, 0.8), -2px 0 rgba(111, 155, 255, 0.8);
+  }
+  80% {
+    transform: none;
   }
 }
 
@@ -2049,6 +2147,9 @@ textarea.sg-input {
   }
   [data-wipe].sg-in {
     animation: none !important;
+  }
+  [data-wipe].sg-in::before {
+    display: none;
   }
   [data-wipe].sg-armed {
     clip-path: none;
