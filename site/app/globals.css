@@ -999,8 +999,56 @@ html {
   .sg-hf-name {
     font-size: 17cqw;
   }
+  /* The tall frame, letterboxed: the whole 16:9 reel full width on
+     broadcast black between orange guide lines, set a little above
+     centre in the space below the nav (which the frame's top border
+     takes over from as it shrinks). The REC chip sits above the
+     picture and the name is a lower third over its bottom edge. */
+  .sg-hf-frame {
+    --top: max(0px, calc(var(--navh) - var(--it)));
+    --vid-h: 56.25cqw;
+    --lap: 10.5cqw;
+    --vy: calc(var(--top) + (100cqh - var(--top) - var(--crawl-h) - var(--vid-h)) * 0.42);
+  }
+  .sg-hf-frame video,
+  .sg-hf-hd {
+    top: var(--vy);
+    left: 0;
+    width: 100cqw;
+    height: var(--vid-h);
+    transform: none;
+  }
+  .sg-hf-frame video {
+    box-shadow:
+      0 -1px 0 rgba(253, 77, 34, 0.45),
+      0 1px 0 rgba(253, 77, 34, 0.45);
+  }
+  .sg-hf-frame::after {
+    background: none;
+  }
+  .sg-hf-sup {
+    top: calc(var(--vy) + var(--vid-h) - var(--lap));
+    bottom: auto;
+  }
+  .sg-hf-chip {
+    position: absolute;
+    left: 0;
+    top: calc(var(--lap) - var(--vid-h) - 32px);
+    margin: 0;
+    padding: 0;
+    font-size: 10px;
+    background: none;
+  }
+  .sg-hf-bar {
+    width: 44px;
+    height: 3px;
+  }
+  .sg-hf-name {
+    text-shadow: 0 3px 24px rgba(0, 0, 0, 0.7);
+  }
   .sg-hf-playchip {
-    top: calc(var(--navh) + 16px);
+    top: calc(var(--vy) + 10px);
+    right: 10px;
     bottom: auto;
     padding: 8px 10px;
     font-size: 11px;

@@ -22,6 +22,11 @@
  * it jumps back to that point, hidden for the moment the jump takes,
  * so the loop underneath covers it.
  *
+ * On phones the frame is tall, so instead of cropping the reel to fill
+ * it, the whole 16:9 picture is letterboxed on broadcast black between
+ * orange guide lines, the REC chip above it and the name as a lower
+ * third over its bottom edge.
+ *
  * On the first visit the power-on (app/layout.tsx) opens the frame and
  * the super keys in after the ident lands in the nav.
  *
