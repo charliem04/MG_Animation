@@ -53,8 +53,8 @@ export const metadata: Metadata = {
  *
  * The power-on (styles in globals.css, under MOTION): Matt's extruded
  * MG mark appears big on black, the reel's frame opens behind it like
- * a tube warming up, and the mark flies up into the nav, flattening
- * and turning orange as it lands, to become the nav logo. About 3.6s.
+ * a tube warming up, and the mark flies up into the nav to become the
+ * nav logo (the same white-and-orange mark). About 3.6s.
  *
  * Plays once per visit and never under reduced motion. Any wheel,
  * touch or key skips straight to the finished page. If this script

@@ -242,17 +242,14 @@ footer svg{width:64px;--mark-face:#ecebe7}
 .fin .ident .mark-face{fill:#fff}
 .fin .scr.on .frame{animation:aOn 1s 1.2s cubic-bezier(.7,0,.2,1) both}
 .fin .scr.on .ident{animation:fIdent 2.6s cubic-bezier(.7,0,.2,1) both}
-.fin .scr.on .ident .mark-face{animation:fFace 2.6s both}
 .fin .scr.on .mnav svg{animation:fade .25s 2.25s both}
-.fin .scr.on .ident .mark-depth{animation:cDepth .6s .3s cubic-bezier(.34,1.56,.64,1) both,fDepthOut .5s 1.75s cubic-bezier(.7,0,.2,1) forwards;transform-origin:50% 0}
+.fin .scr.on .ident .mark-depth{animation:cDepth .6s .3s cubic-bezier(.34,1.56,.64,1) both;transform-origin:50% 0}
 .fin .scr.on .sup .bar{animation:eBar .5s 2.2s cubic-bezier(.65,0,.35,1) both}
 .fin .scr.on .sup .plate i{animation:aUp .85s 2.35s cubic-bezier(.16,1,.3,1) both}
 .fin .scr.on .sup p,.fin .scr.on .chip{animation:fade .6s 2.7s both}
 .fin .scr.on .crawl{animation:crawlIn .6s 2.8s cubic-bezier(.16,1,.3,1) both}
 .fin .scr.on .mnav{animation:fade .6s 1.9s both}
 @keyframes fIdent{0%{transform:translate(var(--dx),var(--dy)) scale(calc(var(--sc) * 1.1));opacity:0}12%{opacity:1}52%{transform:translate(var(--dx),var(--dy)) scale(var(--sc))}86%{transform:none;opacity:1}100%{transform:none;opacity:0}}
-@keyframes fFace{0%,60%{fill:#fff}84%,100%{fill:#fd4d22}}
-@keyframes fDepthOut{to{transform:scaleY(0)}}
 .crawl .run span{flex:none}
 .crawl:hover .run{animation-play-state:paused}
 .both{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:8px}
@@ -288,7 +285,7 @@ footer svg{width:64px;--mark-face:#ecebe7}
       <p class="lede">Two versions, identical except for one thing: what scrolling does to the frame. In the first it opens out to full bleed; in the second it starts full bleed and closes in until it locks with a border. Each monitor pins while you scroll past it so you can feel the whole move. Replay the power-on with the button.</p>
     </div>
     <div class="diag">
-      <div><h3>From Ident</h3><p>The power-on: the extruded MG mark appears big on black, the frame opens behind it, and the mark flies up into the nav, flattening and turning orange as it lands, to become the nav logo.</p></div>
+      <div><h3>From Ident</h3><p>The power-on: the extruded MG mark appears big on black, the frame opens behind it, and the mark flies up into the nav and becomes the nav logo, the same white-and-orange mark.</p></div>
       <div><h3>From On Air</h3><p>The condensed name keyed in as a super with a REC chip and italic role, the category crawl, and lower-third hovers on the work. No corner bug: the logo lives in the nav.</p></div>
       <div><h3>From Network</h3><p>The clipped-corner frame that changes size with scroll. The super and crawl ride inside it and scale with it.</p></div>
     </div>
@@ -313,7 +310,7 @@ footer svg{width:64px;--mark-face:#ecebe7}
       </div>
       
       <svg class="ident" viewBox="0 0 530 320" aria-hidden="true"><use class="mark-depth" href="#mgD" fill="#fd4d22"/><use class="mark-face" href="#mgF" fill="#fff"/></svg>
-      <div class="mnav"><svg viewBox="0 0 530 253"><use href="#mgF" fill="currentColor"/></svg><span>Matt Guidry</span><span class="sp">Work</span><span>About</span><span class="cta">Start a project</span></div>
+      <div class="mnav"><svg viewBox="0 0 530 320"><use href="#mgD" fill="#fd4d22"/><use href="#mgF" fill="#fff"/></svg><span>Matt Guidry</span><span class="sp">Work</span><span>About</span><span class="cta">Start a project</span></div>
     </div></div>
     <div class="prog"><span>scroll</span><div class="rail"><i></i></div><span>full bleed</span></div>
   </div></div>
@@ -328,7 +325,7 @@ footer svg{width:64px;--mark-face:#ecebe7}
       <h3 style="margin-top:22px">Power-on</h3><div class="scroll"><table>
         <tr><th>Time</th><th>What happens</th></tr>
         <tr><td class="ease">0–0.9s</td><td>On black: the MG face appears, then its orange extrusion drops in with a springy overshoot.</td></tr>
-        <tr><td class="ease">1.2–2.2s</td><td>The frame CRT-opens (dot, fringed line, open) while the mark shrinks and flies to the nav logo spot; its extrusion folds away and the face turns orange as it lands.</td></tr>
+        <tr><td class="ease">1.2–2.2s</td><td>The frame CRT-opens (dot, fringed line, open) while the mark shrinks and flies to the nav logo spot; the nav logo is the same extruded mark, so it lands as itself.</td></tr>
         <tr><td class="ease">2.2–2.7s</td><td>Orange bar wipes, the condensed name lifts from its plate, REC chip and role fade in.</td></tr>
         <tr><td class="ease">2.8–3.6s</td><td>Crawl slides up and starts running; nav fades in. Scrolling at any point skips to the end.</td></tr>
       </table></div></div>
@@ -360,7 +357,7 @@ footer svg{width:64px;--mark-face:#ecebe7}
       </div>
       <div class="slate" aria-hidden="true"><span><b>●</b> REC 00:00:12:08</span><span>Showreel 2026 · 0:59</span><span>MG · Louisiana</span></div>
       <svg class="ident" viewBox="0 0 530 320" aria-hidden="true"><use class="mark-depth" href="#mgD" fill="#fd4d22"/><use class="mark-face" href="#mgF" fill="#fff"/></svg>
-      <div class="mnav"><svg viewBox="0 0 530 253"><use href="#mgF" fill="currentColor"/></svg><span>Matt Guidry</span><span class="sp">Work</span><span>About</span><span class="cta">Start a project</span></div>
+      <div class="mnav"><svg viewBox="0 0 530 320"><use href="#mgD" fill="#fd4d22"/><use href="#mgF" fill="#fff"/></svg><span>Matt Guidry</span><span class="sp">Work</span><span>About</span><span class="cta">Start a project</span></div>
     </div></div>
     <div class="prog"><span>scroll</span><div class="rail"><i></i><b style="left:70%"></b></div><span>locked</span></div>
   </div></div>
@@ -376,7 +373,7 @@ footer svg{width:64px;--mark-face:#ecebe7}
       <h3 style="margin-top:22px">Power-on</h3><div class="scroll"><table>
         <tr><th>Time</th><th>What happens</th></tr>
         <tr><td class="ease">0–0.9s</td><td>On black: the MG face appears, then its orange extrusion drops in with a springy overshoot.</td></tr>
-        <tr><td class="ease">1.2–2.2s</td><td>The frame CRT-opens (dot, fringed line, open) while the mark shrinks and flies to the nav logo spot; its extrusion folds away and the face turns orange as it lands.</td></tr>
+        <tr><td class="ease">1.2–2.2s</td><td>The frame CRT-opens (dot, fringed line, open) while the mark shrinks and flies to the nav logo spot; the nav logo is the same extruded mark, so it lands as itself.</td></tr>
         <tr><td class="ease">2.2–2.7s</td><td>Orange bar wipes, the condensed name lifts from its plate, REC chip and role fade in.</td></tr>
         <tr><td class="ease">2.8–3.6s</td><td>Crawl slides up and starts running; nav fades in. Scrolling at any point skips to the end.</td></tr>
       </table></div></div>
@@ -424,7 +421,7 @@ footer svg{width:64px;--mark-face:#ecebe7}
         <li><b>Power-on:</b> once per visit, about 3.6s, skipped by any scroll or key. Off under reduced motion.</li>
         <li><b>Crawl:</b> pauses on hover, stops after three passes, words come from the CMS ticker list.</li>
         <li><b>Supers:</b> the name, category titles and card hovers only.</li>
-        <li><b>Logo:</b> the extruded mark is the ident, which lands and becomes the flat orange nav logo; extruded end card in the footer. No corner bug.</li>
+        <li><b>Logo:</b> the extruded mark is the ident, which lands and becomes the nav logo (the same white-and-orange mark); extruded end card in the footer. No corner bug.</li>
         <li><b>Frame:</b> the logo's clipped-corner octagon is the only frame shape on the site.</li>
       </ul></div>
     </div>

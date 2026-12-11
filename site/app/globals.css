@@ -303,7 +303,7 @@ html {
    a few degrees and brightens when you point at it. */
 .sg-nav-logo {
   display: block;
-  height: 22px;
+  height: 28px;
   width: auto;
   flex: none;
   color: var(--signal);
@@ -1908,8 +1908,8 @@ textarea.sg-input {
    .sg-boot to <html> once per visit). Matt's extruded mark appears big
    on black with its depth springing out; at 1.2s the reel's frame
    tube-opens behind it (a dot, a fringed line, then the picture); the
-   mark flies up to the nav logo, folds its depth away and turns
-   orange, and the real nav logo takes over as it lands. AIM_IDENT in
+   mark flies up into the nav, where the same white-and-orange mark is
+   the logo, and the real nav logo takes over as it lands. AIM_IDENT in
    app/layout.tsx sets the flight's numbers. */
 #sg-ident {
   display: none;
@@ -1941,15 +1941,10 @@ textarea.sg-input {
   transform-origin: 0 0;
   animation: sg-ident 2.6s var(--ease-tube) both;
 }
-#sg-ident .mark-face {
-  animation: sg-ident-face 2.6s linear both;
-}
 #sg-ident .mark-depth {
   transform-box: fill-box;
   transform-origin: 50% 0;
-  animation:
-    sg-depth-in 0.6s 0.3s var(--ease-spring) both,
-    sg-depth-out 0.5s 1.75s var(--ease-tube) forwards;
+  animation: sg-depth-in 0.6s 0.3s var(--ease-spring) both;
 }
 @keyframes sg-ident {
   0% {
@@ -1971,23 +1966,8 @@ textarea.sg-input {
     opacity: 0;
   }
 }
-@keyframes sg-ident-face {
-  0%,
-  60% {
-    fill: #fff;
-  }
-  84%,
-  100% {
-    fill: var(--signal);
-  }
-}
 @keyframes sg-depth-in {
   from {
-    transform: scaleY(0);
-  }
-}
-@keyframes sg-depth-out {
-  to {
     transform: scaleY(0);
   }
 }

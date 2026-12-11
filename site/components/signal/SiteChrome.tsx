@@ -6,7 +6,8 @@ import { NavScrollState } from "./NavScrollState";
 import { BrandMark } from "./BrandMark";
 
 /**
- * Top bar ("Tuner"): the MG monogram in signal orange beside the name
+ * Top bar ("Tuner"): the extruded MG monogram (white face, orange
+ * depth, the same mark the power-on flies in) beside the name
  * as the wordmark, the in-page anchors and a Call
  * button that dials Matt's phone. Clear over the hero, a blurred bar
  * once you scroll.
@@ -24,7 +25,7 @@ export function SiteNav() {
     <header className="sg-navbar">
       <div className="section sg-nav">
         <Link href="/" className="sg-nav-mark">
-          <BrandMark className="sg-nav-logo" />
+          <BrandMark variant="extruded" className="sg-nav-logo" />
           <span className="sg-nav-name">{client.businessName}</span>
         </Link>
         <div className="sg-nav-right">
