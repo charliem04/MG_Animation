@@ -15,12 +15,11 @@
  * Matt makes. The crawl runs left to right nonstop and pauses on hover.
  * Clicking the picture opens the full reel with sound.
  *
- * The picture: the small muted loop shipped with the site paints at
- * once, and the full reel streams in HD from Vimeo's silent background
- * player on top of it. The HD layer only shows once it is playing past
- * the reel's opening title card (loopOffset), and each time it loops
- * it jumps back to that point, hidden for the moment the jump takes,
- * so the loop underneath covers it.
+ * The picture: a sharp still, then the small muted loop, paint at
+ * once; after the page has loaded, the HD cut of the reel (encoded from
+ * Matt's master, from just past its title card to the end, hosted with
+ * the site) takes over where the loop is and fades in. Only the full
+ * reel with sound, opened by clicking, comes from Vimeo.
  *
  * On phones the frame is tall, so instead of cropping the reel to fill
  * it, the whole 16:9 picture is letterboxed on broadcast black between
@@ -39,7 +38,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { client } from "@/client.config";
-import { showreel, ticker, vimeoBackground, vimeoEmbed } from "@/content/work";
+import { showreel, ticker, vimeoEmbed } from "@/content/work";
 import { workCopy, workSrcSet } from "@/lib/img";
 import { hero } from "@/content/hero";
 import { VideoLightbox, type LightboxItem } from "./VideoLightbox";
@@ -54,12 +53,9 @@ export function ReelHero() {
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const hdRef = useRef<HTMLIFrameElement>(null);
-  // The HD stream's clock: its last reported time and when that came.
-  const hdTime = useRef<{ s: number; at: number } | null>(null);
+  const hdRef = useRef<HTMLVideoElement>(null);
   const [hdOn, setHdOn] = useState(false);
-  // The HD stream's address, set once the page has loaded (see below).
-  const [hdSrc, setHdSrc] = useState<string | null>(null);
+  const hdOnRef = useRef(false);
   const tcRefs = useRef<HTMLElement[]>([]);
   const [open, setOpen] = useState<LightboxItem | null>(null);
   const close = useCallback(() => setOpen(null), []);
@@ -73,8 +69,8 @@ export function ReelHero() {
     let raf = 0;
     let last = "";
     const tick = () => {
-      const hd = hdTime.current;
-      const t = hd ? hd.s + (performance.now() - hd.at) / 1000 : (videoRef.current?.currentTime ?? 0) + showreel.loopOffset;
+      const playing = hdOnRef.current ? hdRef.current : videoRef.current;
+      const t = (playing?.currentTime ?? 0) + showreel.loopOffset;
       const tc = `00:${pad(Math.floor(t / 60))}:${pad(Math.floor(t) % 60)}:${pad(Math.floor((t % 1) * 24))}`;
       if (tc !== last) {
         last = tc;
@@ -117,17 +113,40 @@ export function ReelHero() {
     };
   }, []);
 
-  // The HD stream waits for the page's own load to finish, then for the
-  // browser to be idle, so Vimeo's player (about 320 KB of script, then
-  // the video itself) never competes with the hero's first paint, the
-  // fonts or the app starting up. On a decent connection that is about
-  // a second in, much as before; the local loop covers it meanwhile.
+  // The HD cut waits for the page's own load to finish, then for the
+  // browser to be idle, so it never competes with the hero's first
+  // paint, the fonts or the app starting up. On a decent connection that
+  // is about a second in; the small loop plays meanwhile. Once the HD cut
+  // can play through, it picks up where the loop is (both start at the
+  // same point in the reel), fades in over it, and the loop stops.
   useEffect(() => {
+    const hd = hdRef.current;
+    const loop = videoRef.current;
+    if (!hd) return;
     let idle = 0;
     let timer = 0;
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const onReady = () => {
+      if (hdOnRef.current) return;
+      if (loop && loop.currentTime < hd.duration) hd.currentTime = loop.currentTime;
+      hd.play()
+        .then(() => {
+          hdOnRef.current = true;
+          setHdOn(true);
+          loop?.pause();
+        })
+        .catch(() => {});
+    };
+    const start = () => {
+      const size = matchMedia("(max-width: 600px)").matches ? showreel.hd.phone : showreel.hd.desktop;
+      hd.src = hd.canPlayType('video/mp4; codecs="av01.0.08M.08"') === "probably" ? size.av1 : size.h264;
+      hd.addEventListener("canplaythrough", onReady, { once: true });
+      hd.load();
+    };
     const go = () => {
-      const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
-      const start = () => setHdSrc(vimeoBackground(showreel.vimeo));
       if (w.requestIdleCallback) idle = w.requestIdleCallback(start, { timeout: 1500 });
       else timer = window.setTimeout(start, 300);
     };
@@ -135,71 +154,15 @@ export function ReelHero() {
     else window.addEventListener("load", go, { once: true });
     return () => {
       window.removeEventListener("load", go);
-      const w = window as Window & { cancelIdleCallback?: (id: number) => void };
+      hd.removeEventListener("canplaythrough", onReady);
       if (idle) w.cancelIdleCallback?.(idle);
       clearTimeout(timer);
     };
   }, []);
 
-  // The HD stream: talk to Vimeo's player over postMessage (no SDK).
-  useEffect(() => {
-    const frame = hdRef.current;
-    if (!frame) return;
-    const send = (method: string, value?: unknown) =>
-      frame.contentWindow?.postMessage(JSON.stringify(value === undefined ? { method } : { method, value }), "https://player.vimeo.com");
-    let seeking = false;
-    // "ready" can fire before this listener exists, so subscribe on mount
-    // and again when the frame finishes loading as well.
-    const subscribe = () => send("addEventListener", "timeupdate");
-    const onMessage = (e: MessageEvent) => {
-      if (e.origin !== "https://player.vimeo.com" || e.source !== frame.contentWindow) return;
-      let msg: { event?: string; data?: { seconds?: number; duration?: number } };
-      try {
-        msg = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
-      } catch {
-        return;
-      }
-      if (msg.event === "ready") {
-        subscribe();
-        return;
-      }
-      // The player reports its clock as "playProgress" (older name) or
-      // "timeupdate".
-      if ((msg.event !== "playProgress" && msg.event !== "timeupdate") || typeof msg.data?.seconds !== "number") return;
-      const s = msg.data.seconds;
-      const end = msg.data.duration ?? Infinity;
-      // At the title card (it looped), or a beat from the end (it's about
-      // to): hide and skip to just past the card. Updates come about four
-      // times a second, hence the margin.
-      if (s < showreel.loopOffset - 0.05 || s > end - 0.4) {
-        hdTime.current = null;
-        setHdOn(false);
-        if (!seeking) {
-          seeking = true;
-          send("setCurrentTime", showreel.loopOffset);
-        }
-        return;
-      }
-      seeking = false;
-      hdTime.current = { s, at: performance.now() };
-      setHdOn(true);
-    };
-    window.addEventListener("message", onMessage);
-    frame.addEventListener("load", subscribe);
-    subscribe();
-    return () => {
-      window.removeEventListener("message", onMessage);
-      frame.removeEventListener("load", subscribe);
-    };
-  }, [hdSrc]);
-
   // Pause the picture while the full reel plays over it.
   useEffect(() => {
-    const v = videoRef.current;
-    const hd = hdRef.current?.contentWindow;
-    const method = open ? "pause" : "play";
-    hd?.postMessage(JSON.stringify({ method }), "https://player.vimeo.com");
-    if (open) hdTime.current = null;
+    const v = hdOnRef.current ? hdRef.current : videoRef.current;
     if (!v) return;
     if (open) v.pause();
     else v.play().catch(() => {});
@@ -236,18 +199,18 @@ export function ReelHero() {
               aria-hidden="true"
               tabIndex={-1}
             />
-            {hdSrc && (
-              <iframe
-                ref={hdRef}
-                className="sg-hf-hd"
-                data-on={hdOn ? "" : undefined}
-                src={hdSrc}
-                title="Showreel"
-                allow="autoplay; picture-in-picture"
-                aria-hidden="true"
-                tabIndex={-1}
-              />
-            )}
+            {/* The HD cut; its source is set after the page has loaded. */}
+            <video
+              ref={hdRef}
+              className="sg-hf-hd"
+              data-on={hdOn ? "" : undefined}
+              muted
+              loop
+              playsInline
+              preload="none"
+              aria-hidden="true"
+              tabIndex={-1}
+            />
             <button
               type="button"
               className="sg-hf-play"

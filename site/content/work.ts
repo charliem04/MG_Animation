@@ -65,19 +65,6 @@ export function vimeoEmbed(link: string, autoplay = true): string {
   return `https://player.vimeo.com/video/${m[1]}?${q}`;
 }
 
-/**
- * Vimeo's silent background player for the same link: autoplays muted,
- * loops, no controls, adaptive HD. ReelHero streams the reel with it.
- */
-export function vimeoBackground(link: string): string {
-  const m = link.trim().match(VIMEO_LINK);
-  if (!m) return "";
-  const hash = m[2] || m[3];
-  const q = new URLSearchParams({ background: "1", dnt: "1", api: "1" });
-  if (hash) q.set("h", hash);
-  return `https://player.vimeo.com/video/${m[1]}?${q}`;
-}
-
 function checkWork(d: typeof data) {
   const problems: string[] = [];
   const runtime = /^\d{1,2}:[0-5]\d$/;
@@ -109,16 +96,26 @@ checkWork(data);
 
 export const showreel = {
   ...data.showreel,
-  /** Muted loop in the hero, shown until the HD stream from Vimeo is
-   *  playing (and if it can't load). Small enough to ship with the site. */
+  /** Muted loop in the hero, shown until the HD cut is playing (and if
+   *  it can't load). Small enough to start at once. */
   loop: "/work/reel-loop.mp4",
+  /** The hero's HD cut: the reel from just past its title card to the
+   *  end, silent, encoded from Matt's master. A phone gets the smaller
+   *  one; its picture is never wider than the screen. Each comes in AV1
+   *  (about 40% lighter, for browsers that decode it) and H.264. Hosted with the
+   *  site rather than streamed from Vimeo, so the home page loads no
+   *  third-party player, script or cookie. */
+  hd: {
+    phone: { av1: "/work/reel-hd-540-av1.mp4", h264: "/work/reel-hd-540.mp4" },
+    desktop: { av1: "/work/reel-hd-1080-av1.mp4", h264: "/work/reel-hd-1080.mp4" },
+  },
   /** The reel's title card (Matt, his name, "Showreel"): the thumbnail
    *  Google can show for the reel, and the still in the full-reel player
    *  while Vimeo loads. Not the hero's still: the hero starts past the
    *  card, so it keeps the text-free poster. */
   thumb: "/work/reel-thumb.jpg",
-  /** The loop starts this many seconds into the reel, past its title
-   *  card; the HD stream skips to the same point. Keeps the timecode honest. */
+  /** The loop and the HD cut both start this many seconds into the reel,
+   *  past its title card. Keeps the timecode honest. */
   loopOffset: 6,
 };
 
