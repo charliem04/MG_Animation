@@ -23,7 +23,7 @@ export function VideoJsonLd() {
     {
       name: `${client.businessName} showreel ${showreel.year}`,
       description: `A one-minute reel of logo animation, documentary and motion graphics work by ${client.businessName}.`,
-      thumb: showreel.poster,
+      thumb: showreel.thumb,
       vimeo: showreel.vimeo,
       runtime: showreel.runtime,
       added: showreel.added,

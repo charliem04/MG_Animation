@@ -65,6 +65,19 @@ export function vimeoEmbed(link: string, autoplay = true): string {
   return `https://player.vimeo.com/video/${m[1]}?${q}`;
 }
 
+/**
+ * Vimeo's silent background player for the same link: autoplays muted,
+ * loops, no controls, adaptive HD. ReelHero streams the reel with it.
+ */
+export function vimeoBackground(link: string): string {
+  const m = link.trim().match(VIMEO_LINK);
+  if (!m) return "";
+  const hash = m[2] || m[3];
+  const q = new URLSearchParams({ background: "1", dnt: "1", api: "1" });
+  if (hash) q.set("h", hash);
+  return `https://player.vimeo.com/video/${m[1]}?${q}`;
+}
+
 function checkWork(d: typeof data) {
   const problems: string[] = [];
   const runtime = /^\d{1,2}:[0-5]\d$/;
@@ -96,9 +109,16 @@ checkWork(data);
 
 export const showreel = {
   ...data.showreel,
-  /** Muted loop in the hero. Small enough to ship with the site. */
+  /** Muted loop in the hero, shown until the HD stream from Vimeo is
+   *  playing (and if it can't load). Small enough to ship with the site. */
   loop: "/work/reel-loop.mp4",
-  /** The loop starts this many seconds into the reel; keeps the timecode honest. */
+  /** The reel's title card (Matt, his name, "Showreel"): the thumbnail
+   *  Google can show for the reel, and the still in the full-reel player
+   *  while Vimeo loads. Not the hero's still: the hero starts past the
+   *  card, so it keeps the text-free poster. */
+  thumb: "/work/reel-thumb.jpg",
+  /** The loop starts this many seconds into the reel, past its title
+   *  card; the HD stream skips to the same point. Keeps the timecode honest. */
   loopOffset: 6,
 };
 
