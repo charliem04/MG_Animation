@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matt Guidry redesign directions</title>
+<meta name="claude:search" content="Round three of a video portfolio redesign: one shared design system (palette, type, motion tokens, rules) and four dark broadcast-style hero variants, each a live mock-up playing a showreel with a replayable TV power-on, a news-style name caption, a corner channel logo and scroll-linked motion. Compared side by side like a studio design review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Big+Shoulders+Display:wght@700;900&family=Instrument+Serif:ital@0;1&family=Unbounded:wght@500;800&family=JetBrains+Mono:wght@400;700&family=Geist:wght@400;600;800&family=Geist+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: a studio pitching four looks to a client, confident and specific
+   IDEA   a broadcast rundown: each direction is a "segment" with its own set, slate and live monitor
+   PICTURE each segment opens on a working hero mock-up playing Matt's real reel, with its own power-on and scroll move
+   COLOUR the brand's black and signal orange (#FD4D22) hold the document; each segment swaps in its own set palette
+   TYPE   document in Inter Tight; each segment specimens its own display + text pair
+   LAYOUT laptop: monitor full width under a title row, specs in two columns below; phone: title, monitor, specs stacked */
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#ecebe7;--dim:#9a9893;--line:#2a2a2d;--sig:#fd4d22;--panel:#141416}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img,video{max-width:100%;display:block}
+.band{padding-block:clamp(36px,5vw,80px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+h1,h2,h3{margin:0;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0 0 .8em}
+.scroll{overflow-x:auto}
+
+/* document chrome */
+.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);max-width:none}
+.top .mk{width:40px;color:var(--sig);flex:none}
+.top nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+.top nav a{flex:none;text-decoration:none;font-size:14px;padding:10px 12px;border-radius:2px;color:var(--dim)}
+.top nav a:hover,.top nav a:focus-visible{color:var(--ink);background:#ffffff10}
+.top b{font-weight:600;font-size:15px;white-space:nowrap}
+
+/* intro */
+.intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
+.intro h1{font-size:clamp(34px,5vw,58px);font-weight:600}
+.intro .lede{font-size:18px;color:#cfcdc8;max-width:58ch}
+.diag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:40px}
+.diag div{background:var(--bg);padding:22px}
+.diag h3{font-size:19px;margin-bottom:8px;font-weight:600}
+.diag p{color:var(--dim);font-size:15px;margin:0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px 28px;margin-top:36px}
+.rules div{border-top:2px solid var(--sig);padding-top:12px}
+.rules b{display:block;margin-bottom:4px}
+.rules span{color:var(--dim);font-size:15px}
+.refs{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.refs a{font-size:14px;text-decoration:none;border:1px solid var(--line);padding:8px 12px;border-radius:2px}
+.refs a:hover{border-color:var(--sig)}
+.refs em{font-style:normal;color:var(--dim)}
+
+/* segment shell */
+.seg{border-top:1px solid var(--line);--p:0}
+.seghead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:end;margin-bottom:28px}
+.seghead .ltr{font:800 clamp(56px,8vw,104px)/.8 "Archivo",sans-serif;font-stretch:125%;color:var(--acc)}
+.seghead h2{font-size:clamp(30px,4vw,48px);font-family:var(--disp);font-weight:var(--dispw,800)}
+.seghead p{color:var(--sdim);margin:6px 0 0;max-width:60ch;font-size:17px}
+.replay{font:600 15px "Inter Tight",sans-serif;background:var(--acc);color:var(--accink,#0b0b0c);border:0;min-height:44px;padding:0 18px;border-radius:2px;cursor:pointer;white-space:nowrap}
+.replay:focus-visible{outline:2px solid var(--sink);outline-offset:3px}
+.specs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 40px;margin-top:36px}
+.blk h3{font-size:20px;margin-bottom:12px;font-weight:600;font-family:"Inter Tight",sans-serif}
+.blk p,.blk li{color:var(--sdim);font-size:15.5px}
+.blk ul{margin:0;padding-left:1.1em}
+.blk li{margin-bottom:6px}
+.blk li b{color:var(--sink);font-weight:600}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px}
+.sw div{border:1px solid var(--sline);border-radius:2px;overflow:hidden;font-size:13px}
+.sw i{display:block;height:64px}
+.sw span{display:block;padding:8px 10px;color:var(--sdim)}
+.sw span b{display:block;color:var(--sink);font-weight:600;font-family:"Geist Mono",monospace;font-size:13px}
+.type .big{font-family:var(--disp);font-weight:var(--dispw,800);font-size:clamp(34px,4.4vw,54px);line-height:1;color:var(--sink);margin-bottom:10px}
+.type .bod{font-family:var(--body);color:var(--sink);font-size:16px;margin-bottom:10px}
+.type .meta{font:13px "Geist Mono",monospace;color:var(--sdim)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--sline);vertical-align:top}
+th{font-weight:600;color:var(--sink)}
+td{color:var(--sdim)}
+td:first-child{color:var(--sink);white-space:nowrap}
+.ease{font-family:"Geist Mono",monospace;font-size:13px;white-space:nowrap}
+.verdict{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--sline);border:1px solid var(--sline);margin-top:32px}
+.verdict div{background:var(--sbg);padding:18px 20px}
+.verdict b{display:block;color:var(--sink);margin-bottom:4px}
+.verdict span{color:var(--sdim);font-size:15px}
+
+/* the monitor: a browser-ish frame holding each mock */
+.mon{position:relative;border:1px solid var(--sline);border-radius:6px;overflow:hidden;background:#000;aspect-ratio:16/9.4;container-type:inline-size}
+.mon .scr{position:absolute;inset:0;overflow:hidden;background:var(--mbg)}
+.mon video{width:100%;height:100%;object-fit:cover}
+.mnav{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:3cqw;padding:2.4cqw 3cqw;z-index:5;font-size:max(9px,1.25cqw)}
+.mnav svg{width:5.4cqw;flex:none}
+.mnav .sp{margin-left:auto}
+.mnav span{opacity:.8}
+.cap{font-size:13px;color:var(--sdim);margin-top:10px}
+
+/* work card specimens */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{position:relative;overflow:hidden;aspect-ratio:16/10;cursor:pointer;background:#000}
+.card img{width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.16,1,.3,1),filter .6s}
+.card .t{position:absolute;left:12px;bottom:10px;right:12px;font-size:14px;z-index:2}
+.card .t small{display:block;opacity:.75;font-size:12px}
+
+/* ── shared A×E system ───────────────────────── */
+.ae{--sbg:#060607;--sink:#f3f1ec;--sdim:#a2a09b;--sline:#25262a;--acc:#fd4d22;--disp:"Archivo",sans-serif;--body:"Inter Tight",sans-serif;--mbg:#000;background:var(--sbg);color:var(--sink)}
+.ae .seghead h2{font-stretch:125%;text-transform:uppercase;letter-spacing:-.03em}
+.ae .type .big{font-stretch:125%;text-transform:uppercase;letter-spacing:-.03em}
+.ae .type .cond{font:800 clamp(40px,4.6vw,58px)/1 "Archivo",sans-serif;font-stretch:62%;text-transform:uppercase;color:var(--sink);margin-bottom:8px}
+.ae .type .ser{font:italic 26px/1.1 "Instrument Serif",serif;color:var(--sink);margin-bottom:10px}
+.sysgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 40px}
+.vid{position:absolute;inset:0}
+.vid video{width:100%;height:100%;object-fit:cover}
+.shade::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000a,#0000 55%),linear-gradient(0deg,#000a,#0000 45%)}
+.clip{clip-path:polygon(2cqw 0,calc(100% - 2cqw) 0,100% 2cqw,100% calc(100% - 2cqw),calc(100% - 2cqw) 100%,2cqw 100%,0 calc(100% - 2cqw),0 2cqw)}
+.ae .mnav{color:#fff}
+.ae .mnav svg{color:var(--acc)}
+.ae .mnav .cta{background:var(--acc);color:#000;padding:.6cqw 1.3cqw;font-weight:600}
+.bug{position:absolute;right:3.4cqw;top:8cqw;width:6cqw;color:#fff;opacity:.6;z-index:4;mix-blend-mode:screen}
+.sup{position:absolute;z-index:4;color:#fff}
+.sup .bar{display:block;height:.7cqw;width:20cqw;background:var(--acc);margin-bottom:1.2cqw;transform-origin:left}
+.sup .plate{display:block;overflow:hidden}
+.sup .plate i{display:block;font-style:normal}
+.sup p{margin:1.2cqw 0 0;font:italic max(11px,2.2cqw)/1.1 "Instrument Serif",serif;opacity:.9}
+.wide{font:900 8.6cqw/.84 "Archivo",sans-serif;font-stretch:125%;letter-spacing:-.04em;text-transform:uppercase;margin:0}
+.cond{font:800 11cqw/.86 "Archivo",sans-serif;font-stretch:62%;text-transform:uppercase;letter-spacing:-.01em;margin:0}
+.meta{position:absolute;right:5cqw;bottom:6cqw;z-index:4;font:max(9px,1.2cqw)/1.5 "Geist Mono",monospace;text-align:right;color:#fff;opacity:.85;white-space:nowrap}
+.meta b{color:var(--acc);font-weight:500}
+.panel{position:absolute;left:0;right:0;bottom:0;height:34%;background:#0b0b0d;z-index:5;transform:translateY(calc((1 - var(--p))*100%));padding:2.4cqw 5cqw;border-top:1px solid #ffffff1a;color:#f3f1ec}
+.panel b{display:block;font:900 2.6cqw/1 "Archivo",sans-serif;font-stretch:125%;text-transform:uppercase;margin-bottom:1.4cqw}
+.panel .row{display:flex;gap:1.2cqw}
+.panel .row i{flex:1;aspect-ratio:16/9;background-size:cover;background-position:center}
+.crawl{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;height:4.6cqw;background:#000d;border-top:1px solid #ffffff1f;overflow:hidden;font:800 max(9px,1.9cqw)/4.6cqw "Archivo",sans-serif;font-stretch:62%;text-transform:uppercase;color:#f3f1ec}
+.crawl b{flex:none;background:var(--acc);color:#000;padding:0 1.6cqw;font-weight:900;position:relative;z-index:1}
+.crawl .run{display:flex;gap:3cqw;padding-left:3cqw;white-space:nowrap;animation:crawl 14s linear infinite}
+.crawl .run span{flex:none}
+.crawl .run span::after{content:"◆";color:var(--acc);margin-left:3cqw;font-size:.7em;vertical-align:.15em}
+@keyframes crawl{to{transform:translateX(-50%)}}
+.chip{display:inline-flex;align-items:center;gap:.8cqw;font:500 max(9px,1.2cqw) "Geist Mono",monospace;background:#000a;padding:.4cqw 1cqw;margin-bottom:1.4cqw}
+.chip::before{content:"";width:1cqw;height:1cqw;background:var(--acc);border-radius:50%}
+.ident{position:absolute;right:3.4cqw;top:8cqw;width:6cqw;z-index:7;opacity:.8}
+.ident use{transform-box:fill-box}
+
+/* V1 Network: A's inset frame and wide name, keyed in as E's super */
+.v1 .vid{inset:calc((1 - var(--p))*6cqw)}
+.v1 .sup{left:10cqw;bottom:10cqw}
+.v1 .meta{right:10cqw;bottom:10cqw}
+/* V2 Slide-over: E's pinned reel and panel, A's wide type and frame */
+.v2 .sup{left:5cqw;bottom:13cqw;transform:translateY(calc(var(--p)*-15cqw))}
+.v2 .sup .wide{font-size:7.6cqw}
+.v2 .panel .row i{clip-path:polygon(1cqw 0,calc(100% - 1cqw) 0,100% 1cqw,100% calc(100% - 1cqw),calc(100% - 1cqw) 100%,1cqw 100%,0 calc(100% - 1cqw),0 1cqw)}
+/* V3 On Air: E's condensed super, a REC chip, the site's ticker as a news crawl */
+.v3 .sup{left:5cqw;bottom:calc(9cqw + var(--p)*3cqw)}
+/* V4 Ident: A first; the power-on lands on a big extruded mark that flies to the bug spot */
+.v4 .vid{inset:calc((1 - var(--p))*6cqw)}
+.v4 .sup{left:10cqw;bottom:10cqw}
+.v4 .meta{right:10cqw;bottom:10cqw}
+
+/* cards */
+.ae .card .t{font:800 15px/1.1 "Archivo";font-stretch:115%;text-transform:uppercase;text-shadow:0 1px 12px #000;transform:translateY(6px);transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.ae .card:hover .t{transform:none}
+.ae .card .t small{font:400 11px "Geist Mono",monospace;text-transform:none}
+.ae .card:hover img{transform:scale(1.06)}
+.ae .card.fr::before{content:"";position:absolute;inset:8px;z-index:2;border:1px solid #fff0;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);transition:border-color .4s}
+.ae .card.fr:hover::before{border-color:var(--acc)}
+.ae .card .ls{position:absolute;left:0;bottom:14px;z-index:2;padding:6px 12px 6px 10px;background:#000d;border-left:3px solid var(--acc);transform:translateX(-102%);transition:transform .55s cubic-bezier(.16,1,.3,1)}
+.ae .card:hover .ls{transform:none}
+.ae .card .ls b{display:block;font:800 18px/1 "Archivo";text-transform:uppercase}
+.ae .card .ls.w b{font-stretch:125%;font-weight:900;font-size:15px}
+.ae .card .ls.c b{font-stretch:62%}
+.ae .card .ls small{font:italic 14px "Instrument Serif",serif;opacity:.85}
+.ae .card.cc{clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px)}
+
+/* power-on, shared pieces */
+.scr.on .vid{animation:aOn 1.15s cubic-bezier(.7,0,.2,1) both}
+.scr.on .sup .bar{animation:eBar .5s 1.1s cubic-bezier(.65,0,.35,1) both}
+.scr.on .sup .plate i{animation:aUp .85s cubic-bezier(.16,1,.3,1) both}
+.scr.on .sup .plate:nth-of-type(1) i{animation-delay:1.3s}
+.scr.on .sup .plate:nth-of-type(2) i{animation-delay:1.38s}
+.scr.on .sup p,.scr.on .chip{animation:fade .6s 1.7s both}
+.scr.on .meta,.scr.on .mnav{animation:fade .6s 1.9s both}
+.scr.on .bug{animation:eBug .8s 2s both}
+.scr.on .crawl{animation:crawlIn .6s 1.9s cubic-bezier(.16,1,.3,1) both}
+@keyframes crawlIn{from{transform:translateY(100%)}to{transform:none}}
+/* V4 ident sequence */
+.v4 .scr.on .vid{animation:aOn 1s 1.2s cubic-bezier(.7,0,.2,1) both}
+.v4 .scr.on .ident{animation:v4Fly 2.6s cubic-bezier(.7,0,.2,1) both}
+.v4 .scr.on .ident .mark-depth{animation:cDepth .6s .3s cubic-bezier(.34,1.56,.64,1) both;transform-origin:50% 0}
+.v4 .scr.on .sup .bar{animation-delay:2.2s}
+.v4 .scr.on .sup .plate:nth-of-type(1) i{animation-delay:2.3s}
+.v4 .scr.on .sup .plate:nth-of-type(2) i{animation-delay:2.38s}
+.v4 .scr.on .meta,.v4 .scr.on .mnav{animation-delay:2.6s}
+@keyframes v4Fly{0%{transform:translate(-43.6cqw,19.6cqw) scale(4.4);opacity:0}12%{opacity:1}52%{transform:translate(-43.6cqw,19.6cqw) scale(4)}85%,100%{transform:none;opacity:.8}}
+@keyframes cDepth{from{transform:scaleY(0)}to{transform:none}}
+@keyframes aOn{0%{transform:scale(.002,.002);filter:brightness(6)}28%{transform:scale(1,.004);filter:brightness(6) drop-shadow(0 -2px 0 #fd4d22) drop-shadow(0 2px 0 #6f9bff)}62%{transform:scale(1,1.02);filter:brightness(1.8)}78%{transform:scale(1,.99);filter:brightness(1.15)}100%{transform:none;filter:none}}
+@keyframes aUp{from{transform:translateY(105%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes eBar{from{transform:scaleX(0)}to{transform:none}}
+@keyframes eBug{from{opacity:0}to{opacity:.6}}
+
+/* compare */
+.cmp td,.cmp th{border-color:var(--line)}
+.cmp th{color:var(--ink)}
+.cmp td{color:var(--dim)}
+.cmp td:first-child{color:var(--ink)}
+.dots{white-space:nowrap;letter-spacing:2px;color:var(--sig)}
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px;margin-top:28px}
+.next div{background:var(--panel);border:1px solid var(--line);padding:20px}
+.next b{display:block;margin-bottom:6px}
+.next span{color:var(--dim);font-size:15px}
+footer.band{border-top:1px solid var(--line);color:var(--dim);font-size:14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+footer svg{width:64px;--mark-face:#ecebe7}
+
+@media(max-width:860px){.intro,.specs,.sysgrid{grid-template-columns:minmax(0,1fr)}.diag{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards .card:nth-child(3){display:none}.seghead{grid-template-columns:minmax(0,1fr) auto}.seghead .ltr{display:none}}
+@media(max-width:600px){.top b{display:none}.mon{aspect-ratio:4/5}.wide{font-size:15cqw}.v2 .sup .wide{font-size:12cqw}.cond{font-size:17cqw}.sup p{font-size:14px}.v1 .sup,.v4 .sup{left:9cqw;bottom:22cqw}.v1 .meta,.v4 .meta{right:auto;left:9cqw;bottom:9cqw;text-align:left;font-size:11px}.v2 .sup{bottom:44%}.panel{height:36%}.panel b{font-size:5cqw}.v3 .sup{bottom:16cqw}.crawl{height:9cqw;line-height:9cqw;font-size:13px}.chip{font-size:11px}.bug,.ident{width:11cqw;top:16cqw}@keyframes v4Fly{0%{transform:translate(-39.5cqw,40cqw) scale(3.4);opacity:0}12%{opacity:1}52%{transform:translate(-39.5cqw,40cqw) scale(3)}85%,100%{transform:none;opacity:.8}}.mnav{font-size:11px;padding:4cqw}.mnav svg{width:10cqw}.mnav span:not(.sp):not(.cta):not(.sc){display:none}.verdict{grid-template-columns:minmax(0,1fr)}.seghead{grid-template-columns:minmax(0,1fr)}.replay{justify-self:start}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="mgF" d="M429.87 66.31 L366.67 66.46 L379.56 126.58 L425.29 126.56 L449.93 164.5 L362.24 164.33 L339.66 41.15 L410.81 40.86 L380.57 0.32 L293.72 0.32 L265 49.06 L236.28 0.32 L149.43 0.32 L119.19 40.86 L190.34 41.15 L167.76 164.33 L80.07 164.5 L104.71 126.56 L150.45 126.58 L163.34 66.46 L100.13 66.31 L0.44 197.66 L31.9 252.32 L208.33 252.32 L225.37 65.42 L243.75 105.22 L237.25 252.32 L292.75 252.32 L286.25 105.22 L304.63 65.42 L321.67 252.32 L498.1 252.32 L529.56 197.66 Z"/>
+    <path id="mgD" d="M429.15 67.76 L398.16 67.83 L409.17 41.07 L379.85 1.76 L294.54 1.76 L265 51.9 L235.46 1.76 L150.15 1.76 L120.83 41.07 L131.84 67.83 L100.85 67.76 L2.16 197.77 L31.9 252.32 L140.38 319.68 L234.7 319.68 L239.7 264.87 L250.16 319.68 L279.84 319.68 L290.3 264.87 L295.3 319.68 L389.62 319.68 L498.1 252.32 L527.84 197.77 Z"/>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <svg class="mk" viewBox="0 0 530 253" aria-hidden="true"><use href="#mgF" fill="currentColor"/></svg>
+    <b>Redesign directions · round 3</b>
+    <nav aria-label="Sections">
+      <a href="#why">Brief</a><a href="#system">Shared system</a><a href="#v1">1 · Network</a><a href="#v2">2 · Slide-over</a><a href="#v3">3 · On Air</a><a href="#v4">4 · Ident</a><a href="#compare">Compare</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band" id="why">
+  <div class="wrap">
+    <div class="intro">
+      <h1>A and E, combined four ways: one shared system, four different first impressions</h1>
+      <p class="lede">Round 3 uses only A (Broadcast) and E (Cold Open). They share a system now: palette, type, motion and retro rules, set out once below. The four variants differ only in their signature: how the name arrives, what the scroll does, and where the logo lives. Hit play on any monitor to replay its power-on; scroll past it to see its scroll move.</p>
+    </div>
+    <div class="diag">
+      <div><h3>From A</h3><p>The full-bleed reel, the logo's clipped-corner frame, the wide Archivo name, the refined CRT power-on on the reel alone, REC timecode.</p></div>
+      <div><h3>From E</h3><p>The broadcast super (orange bar, name, italic role), the MG station bug, the reel pinned while content slides over it, lower-third hovers on work.</p></div>
+      <div><h3>Still out</h3><p>Scanlines, glow, RGB split and the recurring glitch. Retro shows up only as broadcast graphics and the power-on.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="seg ae band" id="system">
+  <div class="wrap">
+    <div class="seghead" style="grid-template-columns:minmax(0,1fr)">
+      <div><h2>Shared system</h2><p>Everything below is common to all four variants, so whichever wins, this is the build spec.</p></div>
+    </div>
+    <div class="sysgrid">
+      <div class="blk"><h3>Palette</h3><div class="sw">
+        <div><i style="background:#060607"></i><span><b>#060607</b>Broadcast black, page ground</span></div>
+        <div><i style="background:#0d0d0f"></i><span><b>#0D0D0F</b>Panel, slides over the reel</span></div>
+        <div><i style="background:#f3f1ec"></i><span><b>#F3F1EC</b>Bone, all type</span></div>
+        <div><i style="background:#a2a09b"></i><span><b>#A2A09B</b>Dim, secondary text</span></div>
+        <div><i style="background:#25262a"></i><span><b>#25262A</b>Hairline</span></div>
+        <div><i style="background:#fd4d22"></i><span><b>#FD4D22</b>Signal: super bar, CTA, tally. One use per screen</span></div>
+      </div></div>
+      <div class="blk type"><h3>Type</h3>
+        <div class="big">Matt Guidry</div>
+        <div class="cond">Make Sense: Hastings</div>
+        <div class="ser">comedy spot, fifteen seconds</div>
+        <div class="bod">Inter Tight 16 to 17px for everything you read. Short lines, generous leading.</div>
+        <div class="meta" style="position:static;text-align:left;color:var(--sdim);font:13px 'Geist Mono',monospace;opacity:1;white-space:normal">Archivo 900 at 125% width for names and headings · Archivo 800 at 62% width for supers (variant 3) · Instrument Serif italic for roles · Geist Mono for timecode only</div>
+      </div>
+      <div class="blk"><h3>Motion tokens</h3><div class="scroll"><table>
+        <tr><th>Token</th><th>Value</th><th>Used for</th></tr>
+        <tr><td>Expo out</td><td class="ease">cubic-bezier(.16,1,.3,1)</td><td>Every reveal, hover and super</td></tr>
+        <tr><td>Wipe</td><td class="ease">cubic-bezier(.65,0,.35,1)</td><td>Super bar, page change</td></tr>
+        <tr><td>Tube</td><td class="ease">cubic-bezier(.7,0,.2,1)</td><td>Power-on only</td></tr>
+        <tr><td>Durations</td><td class="ease">180 / 550 / 900ms</td><td>Hover / super / reveals</td></tr>
+        <tr><td>Stagger</td><td class="ease">80ms per line</td><td>Name lines, card rows</td></tr>
+        <tr><td>Smooth scroll</td><td class="ease">Lenis lerp .085</td><td>Wheel and trackpad; touch left native</td></tr>
+        <tr><td>Scroll moves</td><td class="ease">GSAP ScrollTrigger, scrub .6</td><td>Reel push, panel slide, super drift</td></tr>
+      </table></div></div>
+      <div class="blk"><h3>Rules</h3><ul>
+        <li><b>Power-on:</b> once per visit, on the reel only. The page around it never scales or flashes. About 2s, skippable by scrolling.</li>
+        <li><b>Supers:</b> only for the name, category titles and card hovers. Never on paragraphs or buttons.</li>
+        <li><b>Logo:</b> flat orange mark in the nav; flat white bug at 60%, screen blend, on the reel only; extruded mark as the footer end card.</li>
+        <li><b>Frame:</b> the clipped-corner octagon from the logo is the only frame shape: reel, card hover, focus ring.</li>
+        <li><b>Reduced motion:</b> no power-on, no scrub, supers simply present; Lenis off.</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- V1 -->
+<section class="seg ae v1 band" id="v1" data-seg>
+  <div class="wrap">
+    <div class="seghead">
+      <span class="ltr" aria-hidden="true">1</span>
+      <div><h2>Network</h2><p>A's composition, E's grammar. The reel sits in the clipped-corner frame and pushes to full bleed on scroll; the wide name keys in as a super, and the bug arrives last.</p></div>
+      <button class="replay" type="button">Replay power-on</button>
+    </div>
+    <div class="mon"><div class="scr">
+      <div class="vid clip shade"><video src="media/reel-loop.mp4" poster="media/reel-poster.jpg" autoplay muted loop playsinline></video></div>
+      <div class="mnav"><svg viewBox="0 0 530 253"><use href="#mgF" fill="currentColor"/></svg><span>Matt Guidry</span><span class="sp">Work</span><span>About</span><span class="cta">Start a project</span></div>
+      <svg class="bug" viewBox="0 0 530 253" aria-hidden="true"><use href="#mgF" fill="currentColor"/></svg>
+      <div class="sup"><span class="bar"></span><h4 class="wide"><span class="plate"><i>Matt</i></span><span class="plate"><i>Guidry</i></span></h4><p>video &amp; animation, Louisiana</p></div>
+      <div class="meta"><b>●</b> REC 00:00:12:08<br>Showreel 2026 · 0:59</div>
+    </div></div>
+    <p class="cap">Scroll: the frame opens out to full bleed. Hover a card: the frame draws on in orange and a wide super slides in.</p>
+    <div class="specs">
+      <div class="blk"><h3>Power-on</h3><div class="scroll"><table>
+        <tr><th>Time</th><th>What happens</th></tr>
+        <tr><td class="ease">0–1.15s</td><td>Dot, phosphor line with orange/blue fringe, vertical open with a small overshoot, inside the frame.</td></tr>
+        <tr><td class="ease">1.1s</td><td>Orange super bar wipes in from the left.</td></tr>
+        <tr><td class="ease">1.3s</td><td>"Matt" then "Guidry" lift out of their plates; role fades in.</td></tr>
+        <tr><td class="ease">1.9–2.8s</td><td>Nav, timecode, then the bug.</td></tr>
+      </table></div></div>
+      <div class="blk"><h3>Work cards</h3><div class="cards">
+        <div class="card fr"><img src="media/hu-hastings.jpg" alt="Still from Make Sense: Hastings"><span class="ls w"><b>Make Sense: Hastings</b><small>comedy spot · 0:15</small></span></div>
+        <div class="card fr"><img src="media/doc-lhc.jpg" alt="Still from LHC Group"><span class="ls w"><b>LHC Group</b><small>employer brand · 2:41</small></span></div>
+        <div class="card fr"><img src="media/logo-clearway.jpg" alt="Still from Clearway"><span class="ls w"><b>Clearway</b><small>logo sting · 0:11</small></span></div>
+      </div></div>
+    </div>
+    <div class="verdict"><div><b>Best for</b><span>The most balanced mix: A's polish is the first thing you see, E's broadcast feel arrives a beat later.</span></div><div><b>Watch for</b><span>The frame plus the super plus the bug is three signatures at once; the bug may want to wait until you scroll.</span></div></div>
+  </div>
+</section>
+
+<!-- V2 -->
+<section class="seg ae v2 band" id="v2" data-seg>
+  <div class="wrap">
+    <div class="seghead">
+      <span class="ltr" aria-hidden="true">2</span>
+      <div><h2>Slide-over</h2><p>E's structure, A's type. Full-bleed reel from the first frame, pinned while the first section slides up over it; the wide name rides up as the panel arrives. Thumbnails carry A's clipped corners.</p></div>
+      <button class="replay" type="button">Replay power-on</button>
+    </div>
+    <div class="mon"><div class="scr">
+      <div class="vid shade"><video src="media/reel-loop.mp4" poster="media/reel-poster.jpg" autoplay muted loop playsinline></video></div>
+      <div class="mnav"><svg viewBox="0 0 530 253"><use href="#mgF" fill="currentColor"/></svg><span>Matt Guidry</span><span class="sp">Work</span><span>About</span><span class="cta">Start a project</span></div>
+      <svg class="bug" viewBox="0 0 530 253" aria-hidden="true"><use href="#mgF" fill="currentColor"/></svg>
+      <div class="sup"><span class="bar"></span><h4 class="wide"><span class="plate"><i>Matt Guidry</i></span></h4><p>video &amp; animation, Louisiana</p></div>
+      <div class="panel"><b>Logo animation</b><div class="row"><i style="background-image:url(media/logo-clearway.jpg)"></i><i style="background-image:url(media/logo-josh.jpg)"></i><i style="background-image:url(media/mo-lofi.jpg)"></i></div></div>
+    </div></div>
+    <p class="cap">Scroll: the reel stays pinned and keeps playing; the work panel slides up over it and pushes the super ahead of it.</p>
+    <div class="specs">
+      <div class="blk"><h3>Power-on</h3><div class="scroll"><table>
+        <tr><th>Time</th><th>What happens</th></tr>
+        <tr><td class="ease">0–1.15s</td><td>CRT open across the whole first screen (the reel is the whole first screen here).</td></tr>
+        <tr><td class="ease">1.1s</td><td>Super bar wipes in.</td></tr>
+        <tr><td class="ease">1.3s</td><td>The name lifts out on one line; role fades in.</td></tr>
+        <tr><td class="ease">1.9–2.8s</td><td>Nav, then the bug.</td></tr>
+      </table></div></div>
+      <div class="blk"><h3>Work cards</h3><div class="cards">
+        <div class="card cc"><img src="media/logo-josh.jpg" alt="Still from Jump in with Josh"><span class="t">Jump in with Josh<small>Series open · 0:04</small></span></div>
+        <div class="card cc"><img src="media/mo-lofi.jpg" alt="Still from Lo-fi beats to document drive to"><span class="t">Lo-fi beats<small>Animated loop · 8:00</small></span></div>
+        <div class="card cc"><img src="media/doc-olivia.jpg" alt="Still from Home Health Ridealong: Olivia, PT"><span class="t">Ridealong: Olivia<small>Docu-style · 4:17</small></span></div>
+      </div></div>
+    </div>
+    <div class="verdict"><div><b>Best for</b><span>The most layered, least flat. The footage literally stays behind the page as you start reading.</span></div><div><b>Watch for</b><span>Pinning needs care on phones; there it becomes a normal scroll with the super drifting up.</span></div></div>
+  </div>
+</section>
+
+<!-- V3 -->
+<section class="seg ae v3 band" id="v3" data-seg>
+  <div class="wrap">
+    <div class="seghead">
+      <span class="ltr" aria-hidden="true">3</span>
+      <div><h2>On Air</h2><p>E turned up. A tall condensed super with a REC chip, the bug, and the site's existing category ticker reborn as a news crawl along the foot of the reel. A's frame shows up in the cards.</p></div>
+      <button class="replay" type="button">Replay power-on</button>
+    </div>
+    <div class="mon"><div class="scr">
+      <div class="vid shade"><video src="media/reel-loop.mp4" poster="media/reel-poster.jpg" autoplay muted loop playsinline></video></div>
+      <div class="mnav"><svg viewBox="0 0 530 253"><use href="#mgF" fill="currentColor"/></svg><span>Matt Guidry</span><span class="sp">Work</span><span>About</span><span class="cta">Start a project</span></div>
+      <svg class="bug" viewBox="0 0 530 253" aria-hidden="true"><use href="#mgF" fill="currentColor"/></svg>
+      <div class="sup"><span class="chip">REC 00:00:12:08</span><span class="bar"></span><h4 class="cond"><span class="plate"><i>Matt Guidry</i></span></h4><p>video &amp; animation, Louisiana</p></div>
+      <div class="crawl" aria-hidden="true"><b>Now</b><div class="run"><span>Logo animation</span><span>Documentary</span><span>Motion graphics</span><span>Comedy skits</span><span>Logo animation</span><span>Documentary</span><span>Motion graphics</span><span>Comedy skits</span></div></div>
+    </div></div>
+    <p class="cap">Scroll: the super lifts a little as you leave. The crawl's words are the ticker words Matt already edits in the CMS.</p>
+    <div class="specs">
+      <div class="blk"><h3>Power-on</h3><div class="scroll"><table>
+        <tr><th>Time</th><th>What happens</th></tr>
+        <tr><td class="ease">0–1.15s</td><td>CRT open, full bleed.</td></tr>
+        <tr><td class="ease">1.1–1.7s</td><td>Super bar wipes, condensed name lifts, REC chip and role fade in.</td></tr>
+        <tr><td class="ease">1.9s</td><td>Crawl slides up from the bottom edge and starts running.</td></tr>
+        <tr><td class="ease">2–2.8s</td><td>Nav, then the bug.</td></tr>
+      </table></div></div>
+      <div class="blk"><h3>Work cards</h3><div class="cards">
+        <div class="card fr"><img src="media/hu-compliance.jpg" alt="Still from Compliance's Most Wanted"><span class="ls c"><b>Compliance's Most Wanted</b><small>parody short · 2:59</small></span></div>
+        <div class="card fr"><img src="media/mo-numbers.jpg" alt="Still from 2024 Year in Review"><span class="ls c"><b>2024 Year in Review</b><small>data motion · 1:16</small></span></div>
+        <div class="card fr"><img src="media/hu-dancing.jpg" alt="Still from Make Sense: Dancing"><span class="ls c"><b>Make Sense: Dancing</b><small>comedy spot · 0:15</small></span></div>
+      </div></div>
+    </div>
+    <div class="verdict"><div><b>Best for</b><span>The most personality and the most "TV"; keeps the playful side that the comedy spots need.</span></div><div><b>Watch for</b><span>The crawl is constant motion over the reel; it should pause on hover and stop after a few passes.</span></div></div>
+  </div>
+</section>
+
+<!-- V4 -->
+<section class="seg ae v4 band" id="v4" data-seg>
+  <div class="wrap">
+    <div class="seghead">
+      <span class="ltr" aria-hidden="true">4</span>
+      <div><h2>Ident</h2><p>A with a station ident up front. The power-on opens on Matt's extruded MG mark, big and centred, which then flies into the corner to become the bug as the reel opens behind it. Then the wide super.</p></div>
+      <button class="replay" type="button">Replay power-on</button>
+    </div>
+    <div class="mon"><div class="scr">
+      <div class="vid clip shade"><video src="media/reel-loop.mp4" poster="media/reel-poster.jpg" autoplay muted loop playsinline></video></div>
+      <div class="mnav"><svg viewBox="0 0 530 253"><use href="#mgF" fill="currentColor"/></svg><span>Matt Guidry</span><span class="sp">Work</span><span>About</span><span class="cta">Start a project</span></div>
+      <svg class="ident" viewBox="0 0 530 320" aria-hidden="true"><use class="mark-depth" href="#mgD" fill="#fd4d22"/><use class="mark-face" href="#mgF" fill="#fff"/></svg>
+      <div class="sup"><span class="bar"></span><h4 class="wide"><span class="plate"><i>Matt</i></span><span class="plate"><i>Guidry</i></span></h4><p>video &amp; animation, Louisiana</p></div>
+      <div class="meta"><b>●</b> REC 00:00:12:08<br>Showreel 2026 · 0:59</div>
+    </div></div>
+    <p class="cap">Scroll: like 1, the frame opens to full bleed. The extruded bug stays in the corner as the site's watermark.</p>
+    <div class="specs">
+      <div class="blk"><h3>Power-on</h3><div class="scroll"><table>
+        <tr><th>Time</th><th>What happens</th></tr>
+        <tr><td class="ease">0–0.9s</td><td>On black: the MG face appears, its orange extrusion drops in with a springy overshoot.</td></tr>
+        <tr><td class="ease">1.2–2.2s</td><td>The reel CRT-opens behind it while the mark shrinks and flies to the top-right bug spot.</td></tr>
+        <tr><td class="ease">2.2–2.6s</td><td>Super bar, then the wide name.</td></tr>
+        <tr><td class="ease">2.6s</td><td>Nav and timecode.</td></tr>
+      </table></div></div>
+      <div class="blk"><h3>Work cards</h3><div class="cards">
+        <div class="card fr"><img src="media/logo-dei.jpg" alt="Still from DE&amp;I"><span class="t">DE&amp;I<small>Logo sting · 0:15</small></span></div>
+        <div class="card fr"><img src="media/mo-grocer.jpg" alt="Still from Cajun Grocer"><span class="t">Cajun Grocer<small>Character spot · 0:30</small></span></div>
+        <div class="card fr"><img src="media/doc-alison.jpg" alt="Still from Home Health Ridealong: Alison, OT"><span class="t">Ridealong: Alison<small>Docu-style · 3:45</small></span></div>
+      </div></div>
+    </div>
+    <div class="verdict"><div><b>Best for</b><span>The strongest brand moment: the new logo gets a real entrance, like a channel ident, before the work.</span></div><div><b>Watch for</b><span>Longest power-on (about 2.6s). It must be skippable and only once per visit.</span></div></div>
+  </div>
+</section>
+
+<section class="band" id="compare">
+  <div class="wrap">
+    <h2 style="font-size:clamp(30px,4vw,44px);margin-bottom:24px;font-weight:600">Side by side: 1 is the balanced mix, 2 the most layered, 3 the most TV, 4 the biggest logo moment</h2>
+    <div class="scroll"><table class="cmp">
+      <tr><th>Variant</th><th>Lean</th><th>Name</th><th>Scroll move</th><th>Logo</th><th>Power-on</th></tr>
+      <tr><td>1 · Network</td><td>A 60 / E 40</td><td>Wide, two lines, keyed as a super</td><td>Frame opens to full bleed</td><td>Bug, last</td><td>About 2.8s</td></tr>
+      <tr><td>2 · Slide-over</td><td>A 40 / E 60</td><td>Wide, one line</td><td>Reel pinned, panel slides over</td><td>Bug</td><td>About 2.8s</td></tr>
+      <tr><td>3 · On Air</td><td>A 25 / E 75</td><td>Condensed, with REC chip</td><td>Super lifts; crawl runs</td><td>Bug</td><td>About 2.8s</td></tr>
+      <tr><td>4 · Ident</td><td>A 70 / E 30</td><td>Wide, two lines</td><td>Frame opens to full bleed</td><td>Ident that becomes the bug</td><td>About 2.6s</td></tr>
+    </table></div>
+    <div class="next">
+      <div><b>Pick one, or one per part</b><span>These swap cleanly: for example 4's ident power-on, 2's slide-over scroll and 1's cards.</span></div>
+      <div><b>Round 4</b><span>The full home page at real size, built on the shared system: nav, hero, work, about, contact, footer, desktop and phone.</span></div>
+      <div><b>Or straight to code</b><span>The shared system is ready to go into the site's tokens now, whichever hero wins.</span></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <svg viewBox="0 0 530 320" aria-hidden="true"><use href="#mgD" fill="#fd4d22"/><use href="#mgF" fill="#ecebe7"/></svg>
+  <span>Matt Guidry · redesign round 3 · footage and stills are Matt's own work from the current site.</span>
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script>
+{
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let lenis = null;
+  if (!reduce && typeof Lenis === "function") {
+    lenis = new Lenis({ lerp: 0.085, anchors: { offset: -72 } });
+  }
+  const segs = [...document.querySelectorAll("[data-seg]")];
+  const tick = (t) => {
+    if (lenis) lenis.raf(t);
+    const vh = innerHeight;
+    for (const s of segs) {
+      const m = s.querySelector(".mon");
+      const r = m.getBoundingClientRect();
+      // 0 when the monitor's top enters the bottom of the screen, 1 when it reaches 15% from the top
+      const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.85)));
+      s.style.setProperty("--p", p.toFixed(3));
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
+  const play = (scr) => {
+    scr.classList.remove("on");
+    void scr.offsetWidth;
+    scr.classList.add("on");
+  };
+  for (const s of segs) {
+    const scr = s.querySelector(".scr");
+    s.querySelector(".replay").addEventListener("click", () => play(scr));
+    if (!reduce) {
+      const io = new IntersectionObserver((es) => {
+        if (es[0].isIntersecting) { play(scr); io.disconnect(); }
+      }, { threshold: 0.45 });
+      io.observe(scr);
+    }
+  }
+
+  for (const c of document.querySelectorAll("[data-scrub]")) {
+    const img = c.querySelector("img");
+    c.addEventListener("pointermove", (e) => {
+      const r = c.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      c.style.setProperty("--x", (x * 100).toFixed(1) + "%");
+      img.style.objectPosition = (x * 100).toFixed(1) + "% 50%";
+      img.style.transform = "scale(1.12)";
+    });
+    c.addEventListener("pointerleave", () => {
+      c.style.setProperty("--x", "0%");
+      img.style.objectPosition = "";
+      img.style.transform = "";
+    });
+  }
+}
+</script>
+</body>
+</html>
