@@ -1,105 +1,38 @@
 "use client";
 
 /**
- * The wipe between pages. Five accent panels lying across the screen,
- * each a slightly different shade, sweeping off to the right one after
- * the other.
- *
- * On the site this came from, the panels drew the product — horizontal
- * bands laid one below the next were a metal roof going on. For a new
- * client, ask whether the same five bands say something about what they
- * do (courses, layers, sheets on a work order) or whether a quieter
- * wipe fits better; a generic fade would cost the same and say nothing.
- *
- * They used to carry a rule between them. It did the opposite of what
- * was intended — five hard lines across the screen read as five
- * stripes rather than one surface, and the shade step already
- * separates them.
+ * The cut between pages: a channel change. The screen drops to
+ * broadcast black with Matt's extruded MG mark in the middle, then the
+ * same glowing orange scan line that reveals the sections sweeps up
+ * from the bottom, uncovering the new page and scanning the mark away
+ * as it passes. About 0.85s. Styles are .page-cut in app/globals.css.
  *
  * ── WHY IT REVEALS RATHER THAN COVERS ───────────────────────────────
- * The reference this came from covers the screen on click, holds, then
- * uncovers once the new page is ready — about 1.4s each way. That shape
- * is built for a site where the next page takes a moment to arrive.
- *
  * This is a static export with client-side routing: the next page is
- * already there in well under a tenth of a second. Covering first would
- * mean sitting on a deliberate delay of roughly two seconds per click,
- * added to a site whose entire job is getting somebody to a phone
- * number. So the panels start covering and sweep away — the navigation
- * is never blocked, the new page is underneath the whole time, and what
- * a visitor sees is the same wipe.
+ * already there in well under a tenth of a second. Covering first and
+ * uncovering once it arrived would add a deliberate delay to every
+ * click. So the cover starts in place and sweeps away: the navigation
+ * is never blocked and the new page is underneath the whole time.
  * ────────────────────────────────────────────────────────────────────
  *
- * ── WHAT IT DOES NOT DO ─────────────────────────────────────────────
- * It does not run on first load. The panels would sit over the hero
- * while the page is painting for the first time, which is the one
- * moment that decides the Largest Contentful Paint — a decorative
- * overlay is not worth spending that on.
- *
- * It does not run under prefers-reduced-motion. A full-screen wipe on
- * every navigation is exactly the kind of thing that setting exists to
- * turn off.
- *
- * It never takes a pointer event. The panels are decorative and gone in
- * about 1.2 seconds; a visitor who clicks where one used to be should
- * hit the page, not an invisible sheet.
- * ────────────────────────────────────────────────────────────────────
+ * It does not run on first load (the power-on has that moment, and an
+ * overlay there would cost the Largest Contentful Paint), never under
+ * prefers-reduced-motion, and it never takes a pointer event.
  */
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { usePrefersReducedMotion } from "@/lib/reducedMotion";
-
-/**
- * Five, as in the reference. Enough to read as a sequence, few enough
- * to stay quick.
- *
- * Each panel is its own shade, lightest at the top and darkest at the
- * bottom — light falling across one plane rather than five identical
- * stripes. The ends are the palette's own accent-lift and accent-press;
- * the three between them are steps along that ramp.
- *
- * The two intermediate shades are mixed from the tokens at paint time
- * rather than added to globals.css. Two in-between colours that exist
- * only for one animation are not part of the brand, and putting them in
- * the palette would invite their use somewhere they have never been
- * contrast-checked.
- *
- * They used to be five literal RGB values — the gold of the site this
- * was extracted from — which meant a re-skin changed every colour on
- * the site except the one that covers the whole screen on navigation.
- * Deriving them from the tokens is what makes a re-skin a token edit.
- */
-const mix = (a: string, b: string) =>
-  `color-mix(in srgb, rgb(var(${a})), rgb(var(${b})))`;
-
-const PANELS = [
-  "rgb(var(--accent-lift))",
-  mix("--accent-lift", "--accent"),
-  "rgb(var(--accent))",
-  mix("--accent", "--accent-press"),
-  "rgb(var(--accent-press))",
-];
+import { BrandMark } from "@/components/signal/BrandMark";
 
 export function PageTransition() {
   const pathname = usePathname();
   const still = usePrefersReducedMotion();
   /**
-   * `run` counts navigations, so returning to a page you have already
-   * been on still replays. `seen` is what keeps it off the first load.
-   *
-   * ── WHY THIS COMPARES PATHS AND DOES NOT COUNT MOUNTS ───────────────
-   * This was a `first` boolean ref: true on mount, set false, skip.
-   * That is defeated by React Strict Mode, which `next dev` turns on by
-   * default — it mounts, runs effects, cleans up and runs them again.
-   * The first pass spent the flag, the second pass saw it already false
-   * and fired, and the wipe played across the hero on every fresh load
-   * of the dev server.
-   *
-   * Holding the last path instead is immune to how many times the
-   * effect runs: on mount it equals the current path and nothing
-   * happens, however often that is re-checked. Only an actual change
-   * of route gets through.
-   * ────────────────────────────────────────────────────────────────────
+   * `run` counts navigations, so returning to a page replays the cut.
+   * The last path is held rather than a "first mount" flag, because
+   * React Strict Mode (on in `next dev`) runs effects twice on mount
+   * and would spend such a flag; comparing paths only fires on an
+   * actual change of route.
    */
   const [run, setRun] = useState(0);
   const seen = useRef(pathname);
@@ -113,33 +46,13 @@ export function PageTransition() {
   if (still || run === 0) return null;
 
   return (
-    <div
-      aria-hidden
-      // Named so a test can find it without depending on the exact
-      // Tailwind classes, which are a styling decision and not a
-      // contract.
-      data-page-wipe
-      className="pointer-events-none fixed inset-0 z-[60] overflow-hidden"
-    >
-      {PANELS.map((shade, i) => (
-        <span
-          // The run number is in the key so every navigation remounts
-          // the panels and replays them from covering.
-          key={`${run}-${i}`}
-          // No divider between panels: the shade step separates them.
-          // 20.2% height against 20% spacing is deliberate overlap, so
-          // no sub-pixel seam of the page shows through. The sweep
-          // itself is .page-wipe-panel in app/globals.css: 0.7s a panel,
-          // 120ms apart, about 1.2s in all.
-          className="page-wipe-panel"
-          style={{
-            top: `${i * 20}%`,
-            height: "20.2%",
-            backgroundColor: shade,
-            animationDelay: `${i * 120}ms`,
-          }}
-        />
-      ))}
+    // The run number is the key, so every navigation remounts and
+    // replays it from black.
+    <div key={run} aria-hidden data-page-wipe className="page-cut">
+      <div className="page-cut-cover">
+        <BrandMark variant="extruded" className="page-cut-mark" />
+      </div>
+      <span className="page-cut-line" />
     </div>
   );
 }
