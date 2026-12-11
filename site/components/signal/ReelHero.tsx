@@ -22,6 +22,10 @@
  * it jumps back to that point, hidden for the moment the jump takes,
  * so the loop underneath covers it.
  *
+ * On phones the frame is tall, so instead of cropping the reel to fill
+ * it, the whole 16:9 picture runs full width near the top over a
+ * blurred, dimmed still, with the super set below it.
+ *
  * On the first visit the power-on (app/layout.tsx) opens the frame and
  * the super keys in after the ident lands in the nav.
  *
@@ -179,6 +183,9 @@ export function ReelHero() {
         <div ref={stageRef} className="sg-hf-stage">
           <span className="sg-hf-edge" aria-hidden="true" />
           <div ref={frameRef} className="sg-hf-frame">
+            {/* Phones only: a dimmed, blurred still behind the full 16:9
+                picture, filling the tall frame around it. */}
+            <span className="sg-hf-back" style={{ backgroundImage: `url(${showreel.poster})` }} aria-hidden="true" />
             <video
               ref={videoRef}
               src={showreel.loop}

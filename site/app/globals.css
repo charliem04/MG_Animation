@@ -666,6 +666,16 @@ html {
   background: #000;
   clip-path: var(--oct);
 }
+/* Phones only (see the 600px rule below): a blurred, dimmed still
+   filling the tall frame behind the 16:9 picture. */
+.sg-hf-back {
+  display: none;
+  position: absolute;
+  inset: -12%;
+  background-position: center;
+  background-size: cover;
+  filter: blur(22px) brightness(0.42) saturate(1.15);
+}
 /* The HD stream from Vimeo, sized to cover the frame like the loop
    under it, and shown only once it is playing (ReelHero sets data-on). */
 .sg-hf-hd {
@@ -999,8 +1009,37 @@ html {
   .sg-hf-name {
     font-size: 17cqw;
   }
+  /* The tall frame: the whole 16:9 reel full width, clear of the nav
+     (which the frame's top border takes over from as it shrinks), the
+     super set below it, the pair centred in the space above the
+     crawl, over a blurred still. */
+  .sg-hf-frame {
+    --top: max(0px, calc(var(--navh) - var(--it)));
+    --vid-h: 56.25cqw;
+    --sup-h: calc(15cqw + 96px);
+    --vy: calc(var(--top) + max(4cqw, (100cqh - var(--top) - var(--crawl-h) - var(--vid-h) - var(--sup-h) - 8cqw) / 2));
+  }
+  .sg-hf-back {
+    display: block;
+  }
+  .sg-hf-frame video,
+  .sg-hf-hd {
+    top: var(--vy);
+    left: 0;
+    width: 100cqw;
+    height: var(--vid-h);
+    transform: none;
+  }
+  .sg-hf-frame::after {
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.5), transparent 30%);
+  }
+  .sg-hf-sup {
+    top: calc(var(--vy) + var(--vid-h) + 7cqw);
+    bottom: auto;
+  }
   .sg-hf-playchip {
-    top: calc(var(--navh) + 16px);
+    top: calc(var(--vy) + var(--vid-h) - 44px);
+    right: 12px;
     bottom: auto;
     padding: 8px 10px;
     font-size: 11px;
