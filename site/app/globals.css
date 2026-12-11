@@ -666,20 +666,12 @@ html {
   background: #000;
   clip-path: var(--oct);
 }
-/* The HD stream from Vimeo, sized to cover the frame like the loop
-   under it, and shown only once it is playing (ReelHero sets data-on). */
+/* The HD cut, sized with the loop by the video rule below, and shown
+   only once it is playing (ReelHero sets data-on). */
 .sg-hf-hd {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100cqw, 177.78cqh);
-  height: max(100cqh, 56.25cqw);
-  border: 0;
-  transform: translate(-50%, -50%);
   pointer-events: none;
   opacity: 0;
 }
-/* Fades in; hides at once, so the jump past the title card never shows. */
 .sg-hf-hd[data-on] {
   opacity: 1;
   transition: opacity 400ms var(--ease-out);
