@@ -112,6 +112,11 @@ export const showreel = {
   /** Muted loop in the hero, shown until the HD stream from Vimeo is
    *  playing (and if it can't load). Small enough to ship with the site. */
   loop: "/work/reel-loop.mp4",
+  /** The reel's title card (Matt, his name, "Showreel"): the thumbnail
+   *  Google can show for the reel, and the still in the full-reel player
+   *  while Vimeo loads. Not the hero's still: the hero starts past the
+   *  card, so it keeps the text-free poster. */
+  thumb: "/work/reel-thumb.jpg",
   /** The loop starts this many seconds into the reel, past its title
    *  card; the HD stream skips to the same point. Keeps the timecode honest. */
   loopOffset: 6,

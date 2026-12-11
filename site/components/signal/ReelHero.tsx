@@ -210,7 +210,7 @@ export function ReelHero() {
                   title: `${client.businessName} — Showreel`,
                   label: showreel.year,
                   src: vimeoEmbed(showreel.vimeo),
-                  poster: showreel.poster,
+                  poster: showreel.thumb,
                   runtime: showreel.runtime,
                 })
               }
