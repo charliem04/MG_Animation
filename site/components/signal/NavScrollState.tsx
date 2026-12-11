@@ -99,7 +99,7 @@ export function NavScrollState() {
       back = window.setTimeout(() => {
         hovered = null;
         placeNeedle();
-      }, 550);
+      }, 300);
     };
     links.forEach((a) => {
       a.addEventListener("pointerenter", enter);
